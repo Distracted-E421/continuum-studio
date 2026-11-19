@@ -287,6 +287,15 @@ This is the second "protection that reads as protection" bug found the same day 
 was the inert checksum), so treat any guard as unverified until a mutation kills it. Note
 Gradle needs `--rerun-tasks` for a mutation to be observed at all.
 
+Guards verified this way on 2026-11-18 (mutate, observe the named test fail, restore):
+
+| Guard | Mutation | Tests that killed it |
+| --- | --- | --- |
+| `FocusResponder` OVERLAP | return `HOLD_FOR_FOCUS` instead of `IGNORE` | `overlap ignores every focus change` |
+| `SegmentEnd.isFinished` | remove the `heldByFocus` early return | `held by another app is never an ending`, `a hold defers even a reached end` |
+| `ProbeAuthorizer` | fail open when no token is configured | `a data route is refused when no token is configured` (unit **and** socket test) |
+| backup rules | delete a real `<exclude>` | `every credential DataStore is excluded from cloud backup` |
+
 Still plaintext at rest; Keystore-backed storage is a deliberate follow-up. Audited and
 clean: the secret never reaches a log line, probe response, or incident record - only
 outbound Cloudflare headers.
