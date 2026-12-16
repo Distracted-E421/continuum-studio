@@ -354,6 +354,13 @@ fn subscription(state: &ContinuumStudio) -> Subscription<Message> {
         // Away Mode status poll: the daemon may change it (phone, end time, reply cap)
         iced::time::every(std::time::Duration::from_secs(5))
             .map(|_| Message::Away(continuum_studio_iced::away::AwayMsg::Refresh)),
+        // Usage tab poll: only while the tab is open, so a closed tab costs nothing
+        if state.current_view == View::Usage {
+            iced::time::every(std::time::Duration::from_secs(30))
+                .map(|_| Message::Usage(continuum_studio_iced::usage::UsageMsg::Refresh))
+        } else {
+            Subscription::none()
+        },
         // Agent coordinator polling (lazy: only when on Dashboard view)
         coordinator_poll_subscription(state.current_view == View::Dashboard),
         // CLI agents WebSocket (only when on Cursor view + CLIAgents tab)
@@ -1048,6 +1055,7 @@ impl ContinuumStudio {
                 dialog_daemon_connected: false,
                 dialog_hold_mode: false,
                 away: continuum_studio_iced::away::AwayUi::default(),
+                usage: continuum_studio_iced::usage::UsageUi::default(),
                 // Activity Feed
                 activity_feed_entries: Vec::new(),
                 activity_feed_stats: FeedStats::default(),
@@ -1309,6 +1317,8 @@ struct ContinuumStudio {
     dialog_hold_mode: bool,
     /// Away Mode panel state (the daemon is the source of truth)
     away: continuum_studio_iced::away::AwayUi,
+    /// Usage tab: last snapshot from the usage dashboard service
+    usage: continuum_studio_iced::usage::UsageUi,
     // === Activity Feed State ===
     /// Activity feed entries (most recent first)
     activity_feed_entries: Vec<FeedEntry>,
@@ -1414,6 +1424,7 @@ enum View {
     Storage,
     Settings,
     Logs,
+    Usage,
 }
 
 // ============================================================================
@@ -1519,6 +1530,8 @@ enum CursorTab {
 enum Message {
     /// Away Mode panel (auto-reply to agent dialogs)
     Away(continuum_studio_iced::away::AwayMsg),
+    /// Usage tab (AI subscription meters)
+    Usage(continuum_studio_iced::usage::UsageMsg),
     /// Navigation
     NavigateTo(View),
     /// Change Cursor sub-tab
@@ -2078,6 +2091,14 @@ fn update(state: &mut ContinuumStudio, message: Message) -> Task<Message> {
     match message {
         Message::NavigateTo(view) => {
             state.current_view = view;
+            // Show numbers immediately rather than waiting for the first poll tick.
+            if view == View::Usage {
+                return continuum_studio_iced::usage::update(
+                    &mut state.usage,
+                    continuum_studio_iced::usage::UsageMsg::Refresh,
+                )
+                .map(Message::Usage);
+            }
             // Auto-fetch data when navigating to Chat Pipeline
             if view == View::ChatPipeline && state.chat_pipeline.stats.is_none() {
                 return Task::perform(
@@ -2395,6 +2416,9 @@ fn update(state: &mut ContinuumStudio, message: Message) -> Task<Message> {
         }
         Message::Away(msg) => {
             return continuum_studio_iced::away::update(&mut state.away, msg).map(Message::Away);
+        }
+        Message::Usage(msg) => {
+            return continuum_studio_iced::usage::update(&mut state.usage, msg).map(Message::Usage);
         }
         Message::DialogAction(msg) => {
             return handle_dialog_message(state, msg);
@@ -3458,6 +3482,7 @@ fn view_main_window(state: &ContinuumStudio) -> Element<'_, Message> {
         View::Storage => view_storage(state),
         View::Settings => view_settings(state),
         View::Logs => view_logs(state),
+        View::Usage => view_usage(state),
     };
 
     let main_content = row![
@@ -5605,6 +5630,7 @@ fn sidebar(state: &ContinuumStudio) -> Element<'_, Message> {
         nav_button("🧠  Chats", View::ChatPipeline, current),
         nav_button("🔧  Services", View::Services, current),
         nav_button("💾  Storage", View::Storage, current),
+        nav_button("📈  Usage", View::Usage, current),
         Space::new().height(Length::Fill),
         nav_button("📋  Logs", View::Logs, current),
         nav_button("⚙️  Settings", View::Settings, current),
@@ -8772,6 +8798,11 @@ fn view_storage(state: &ContinuumStudio) -> Element<'_, Message> {
 }
 
 /// Logs view for in-app debugging
+/// Usage tab: how much of each AI subscription is spent
+fn view_usage(state: &ContinuumStudio) -> Element<'_, Message> {
+    continuum_studio_iced::usage::view(&state.usage).map(Message::Usage)
+}
+
 fn view_logs(state: &ContinuumStudio) -> Element<'_, Message> {
     let entries = state.log_buffer.entries_filtered(state.log_filter);
 

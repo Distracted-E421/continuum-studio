@@ -6,6 +6,7 @@
 pub mod activity_feed;
 pub mod activity_stream_client;
 pub mod away;
+pub mod usage;
 pub mod canvas;
 pub mod chat_pipeline;
 pub mod cli_agents;
