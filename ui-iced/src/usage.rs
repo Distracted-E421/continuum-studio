@@ -150,6 +150,9 @@ pub fn parse_snapshot(body: &str) -> Result<UsageView, String> {
             };
             for w in windows {
                 let measured = w.get("measured").and_then(Value::as_bool).unwrap_or(false);
+                // The tracker judges each window by its own reading time; a provider can look
+                // fresh overall while one window is days old.
+                let w_stale = stale || w.get("stale").and_then(Value::as_bool).unwrap_or(false);
                 let (Some(used), Some(cap)) = (num(w, "used"), num(w, "cap")) else {
                     continue;
                 };
@@ -172,7 +175,7 @@ pub fn parse_snapshot(body: &str) -> Result<UsageView, String> {
                     percent: pct(used, cap),
                     detail,
                     resets: string(w, "resets_at"),
-                    stale,
+                    stale: w_stale,
                 });
             }
         }
@@ -426,6 +429,18 @@ mod tests {
         )
         .unwrap();
         assert!(v.meters[0].stale);
+    }
+
+    #[test]
+    fn a_window_the_tracker_calls_stale_is_marked_even_if_its_provider_is_fresh() {
+        let v = parse_snapshot(
+            r#"{"providers":{"list":[{"provider":"gemini","stale":false,"windows":[
+              {"label":"weekly","measured":true,"used":3,"cap":100,"unit":"percent","stale":true},
+              {"label":"current","measured":true,"used":0,"cap":100,"unit":"percent","stale":false}]}]}}"#,
+        )
+        .unwrap();
+        assert!(find(&v, "Gemini", "weekly").stale);
+        assert!(!find(&v, "Gemini", "current").stale);
     }
 
     #[test]
