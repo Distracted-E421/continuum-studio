@@ -22,6 +22,7 @@ import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.Timeline
@@ -49,6 +50,7 @@ import com.example.continuumstudio.ui.cliagents.CLIAgentsScreen
 import com.example.continuumstudio.ui.coordination.CoordinationDashboard
 import com.example.continuumstudio.ui.dialog.DialogScreen
 import com.example.continuumstudio.ui.parkedagents.ParkedAgentsScreen
+import com.example.continuumstudio.ui.usage.UsageScreen
 import com.example.continuumstudio.ui.settings.SettingsScreen
 import com.example.continuumstudio.ui.settings.UpdateScreen
 import com.example.continuumstudio.ui.theme.ContinuumStudioTheme
@@ -66,6 +68,7 @@ import com.example.continuumstudio.viewmodel.DialogViewModel
 import com.example.continuumstudio.viewmodel.NetworkMonitorViewModel
 import com.example.continuumstudio.viewmodel.OfflineViewModel
 import com.example.continuumstudio.viewmodel.ParkedAgentsViewModel
+import com.example.continuumstudio.viewmodel.UsageViewModel
 import com.example.continuumstudio.viewmodel.WidgetBayViewModel
 import com.example.continuumstudio.viewmodel.XRViewModel
 import com.example.continuumstudio.viewmodel.YouTubeViewModel
@@ -107,6 +110,7 @@ sealed class Screen(val route: String, val title: String, val icon: ImageVector)
     object CLIAgents : Screen("cli_agents", "Agents", Icons.Default.SmartToy)
     object Activity : Screen("activity", "Feed", Icons.Default.Timeline)
     object Parked : Screen("parked", "Parked", Icons.Default.LocalParking)
+    object Usage : Screen("usage", "Usage", Icons.Default.Speed)
     object Coordination : Screen("coordination", "Coord", Icons.Default.Groups)
     object ControlSurface : Screen("control_surface", "Deck", Icons.Default.Dashboard)
     object Settings : Screen("settings", "Settings", Icons.Default.Settings)
@@ -174,6 +178,7 @@ class MainActivity : ComponentActivity() {
                 val activityFeedViewModel: ActivityFeedViewModel = viewModel()
                 val cliAgentsViewModel: CLIAgentsViewModel = viewModel()
                 val parkedAgentsViewModel: ParkedAgentsViewModel = viewModel()
+                val usageViewModel: UsageViewModel = viewModel()
                 val networkMonitorViewModel: NetworkMonitorViewModel = viewModel()
                 val offlineViewModel: OfflineViewModel = viewModel()
                 val xrViewModel: XRViewModel = viewModel()
@@ -376,6 +381,7 @@ class MainActivity : ComponentActivity() {
                                 val wsUrl = dialogViewModel.getActiveEndpointWsUrl()
                                 activityFeedViewModel.updateServerUrl("$wsUrl/ws/activity")
                                 parkedAgentsViewModel.updateServerUrl(baseUrl)
+                                usageViewModel.setDialogBaseUrl(baseUrl)
                                 cliAgentsViewModel.updateServerUrl(baseUrl)
                                 
                                 // Fetch widget data on connection
@@ -462,6 +468,7 @@ class MainActivity : ComponentActivity() {
                     Screen.Dialog,
                     Screen.CLIAgents,
                     Screen.Activity,
+                    Screen.Usage,
                     Screen.Settings
                 )
                 
@@ -853,6 +860,14 @@ class MainActivity : ComponentActivity() {
                             ActivityFeedScreen(viewModel = activityFeedViewModel)
                         }
                         
+                        composable(
+                            Screen.Usage.route,
+                            enterTransition = { slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Left, tween(300)) },
+                            exitTransition = { slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Right, tween(300)) }
+                        ) {
+                            UsageScreen(viewModel = usageViewModel)
+                        }
+
                         composable(
                             Screen.Parked.route,
                             enterTransition = { slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Left, tween(300)) },
