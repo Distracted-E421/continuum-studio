@@ -592,6 +592,105 @@ class DialogWebSocketClient(
         }
     }
 
+
+    // === Away Mode ===
+
+    /**
+     * Read Away Mode from the daemon and publish it into [dialogState].
+     * Returns the snapshot, or null when the daemon is unreachable or refuses.
+     */
+    suspend fun fetchAway(serverUrl: String): AwaySnapshot? {
+        return withContext(Dispatchers.IO) {
+            try {
+                val httpUrl = buildHttpUrl(serverUrl)
+                val request = buildRequestWithAuth("$httpUrl/api/away").build()
+                httpClient.newCall(request).execute().use { response ->
+                    if (!response.isSuccessful) return@use null
+                    val body = response.body?.string() ?: return@use null
+                    publishAway(body)
+                }
+            } catch (e: Exception) {
+                null
+            }
+        }
+    }
+
+    /**
+     * Change Away Mode. Every argument is optional so a caller changes one thing.
+     * Returns null on success, or the daemon's own refusal / the transport error.
+     */
+    suspend fun updateAway(
+        serverUrl: String,
+        active: Boolean? = null,
+        message: String? = null,
+        minutes: Int? = null,
+    ): String? {
+        val payload = buildJsonObject {
+            active?.let { put("active", it) }
+            message?.let { put("message", it) }
+            minutes?.let { put("minutes", it) }
+        }
+        return postAway(serverUrl, "/api/away", payload)
+    }
+
+    /** Save (or replace) a named message so it can be reused. */
+    suspend fun saveAwayPreset(serverUrl: String, name: String, message: String): String? {
+        val payload = buildJsonObject {
+            put("id", "")
+            put("name", name)
+            put("message", message)
+        }
+        return postAway(serverUrl, "/api/away/presets", payload)
+    }
+
+    suspend fun deleteAwayPreset(serverUrl: String, id: String): String? {
+        return withContext(Dispatchers.IO) {
+            try {
+                val httpUrl = buildHttpUrl(serverUrl)
+                val request = buildRequestWithAuth("$httpUrl/api/away/presets/$id").delete().build()
+                httpClient.newCall(request).execute().use { response ->
+                    val body = response.body?.string().orEmpty()
+                    if (awayRefusal(body) != null) awayRefusal(body) else {
+                        fetchAway(serverUrl)
+                        null
+                    }
+                }
+            } catch (e: Exception) {
+                e.message ?: e.javaClass.simpleName
+            }
+        }
+    }
+
+    private suspend fun postAway(serverUrl: String, path: String, payload: JsonObject): String? {
+        return withContext(Dispatchers.IO) {
+            try {
+                val httpUrl = buildHttpUrl(serverUrl)
+                val request = buildRequestWithAuth("$httpUrl$path")
+                    .post(payload.toString().toRequestBody("application/json".toMediaType()))
+                    .build()
+                httpClient.newCall(request).execute().use { response ->
+                    val body = response.body?.string().orEmpty()
+                    val refusal = awayRefusal(body)
+                    if (refusal != null) {
+                        refusal
+                    } else {
+                        // The preset routes answer with {id, presets}, not a snapshot, so
+                        // re-read the truth rather than guessing from the reply shape.
+                        fetchAway(serverUrl)
+                        null
+                    }
+                }
+            } catch (e: Exception) {
+                e.message ?: e.javaClass.simpleName
+            }
+        }
+    }
+
+    private fun publishAway(body: String): AwaySnapshot? {
+        val env = json.decodeFromString<ApiResponse<AwaySnapshot>>(body)
+        return env.data?.also { snap -> _dialogState.update { it.copy(away = snap) } }
+    }
+
     /**
      * Handle incoming WebSocket message
      */
@@ -614,6 +713,7 @@ class DialogWebSocketClient(
                         queueCount = initial.queueCount,
                         holdMode = initial.holdMode
                     ) }
+                    fetchAway(_connectionState.value.serverUrl)
                     // Fetch the full queue
                     if (initial.queueCount > 0) {
                         fetchQueue(_connectionState.value.serverUrl)
@@ -704,6 +804,10 @@ class DialogWebSocketClient(
                 "HoldModeChanged" -> {
                     val holdMode = json.decodeFromString<ServerMessage.HoldModeChanged>(text)
                     _dialogState.update { it.copy(holdMode = holdMode.enabled) }
+                }
+                "AwayModeChanged" -> {
+                    // Small, and it also carries preset edits made elsewhere: re-read it.
+                    fetchAway(_connectionState.value.serverUrl)
                 }
             }
         } catch (e: Exception) {

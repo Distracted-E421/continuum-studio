@@ -351,6 +351,9 @@ fn subscription(state: &ContinuumStudio) -> Subscription<Message> {
                 ),
             state.activity_stream_canvas.ws_url().to_string(),
         ),
+        // Away Mode status poll: the daemon may change it (phone, end time, reply cap)
+        iced::time::every(std::time::Duration::from_secs(5))
+            .map(|_| Message::Away(continuum_studio_iced::away::AwayMsg::Refresh)),
         // Agent coordinator polling (lazy: only when on Dashboard view)
         coordinator_poll_subscription(state.current_view == View::Dashboard),
         // CLI agents WebSocket (only when on Cursor view + CLIAgents tab)
@@ -1044,6 +1047,7 @@ impl ContinuumStudio {
                 task_queue_secondary_panel: TaskQueuePanel::Agents,
                 dialog_daemon_connected: false,
                 dialog_hold_mode: false,
+                away: continuum_studio_iced::away::AwayUi::default(),
                 // Activity Feed
                 activity_feed_entries: Vec::new(),
                 activity_feed_stats: FeedStats::default(),
@@ -1303,6 +1307,8 @@ struct ContinuumStudio {
     dialog_daemon_connected: bool,
     /// Current hold mode state from dialog daemon
     dialog_hold_mode: bool,
+    /// Away Mode panel state (the daemon is the source of truth)
+    away: continuum_studio_iced::away::AwayUi,
     // === Activity Feed State ===
     /// Activity feed entries (most recent first)
     activity_feed_entries: Vec<FeedEntry>,
@@ -1511,6 +1517,8 @@ enum CursorTab {
 #[derive(Debug, Clone)]
 #[allow(dead_code)] // Some variants are planned features
 enum Message {
+    /// Away Mode panel (auto-reply to agent dialogs)
+    Away(continuum_studio_iced::away::AwayMsg),
     /// Navigation
     NavigateTo(View),
     /// Change Cursor sub-tab
@@ -2384,6 +2392,9 @@ fn update(state: &mut ContinuumStudio, message: Message) -> Task<Message> {
         }
         Message::TaskQueueAction(msg) => {
             return handle_task_queue_message(state, msg);
+        }
+        Message::Away(msg) => {
+            return continuum_studio_iced::away::update(&mut state.away, msg).map(Message::Away);
         }
         Message::DialogAction(msg) => {
             return handle_dialog_message(state, msg);
@@ -5445,6 +5456,9 @@ fn view_dialog_panel_window(state: &ContinuumStudio) -> Element<'_, Message> {
                 .color(colors.text_secondary),
             Space::new().height(16),
             hold_mode_btn,
+            Space::new().height(16),
+            container(continuum_studio_iced::away::view(&state.away).map(Message::Away))
+                .max_width(560),
             Space::new().height(Length::Fill),
         ]
         .spacing(4)

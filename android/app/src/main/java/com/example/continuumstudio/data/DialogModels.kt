@@ -51,6 +51,15 @@ sealed class ServerMessage {
     data class HoldModeChanged(
         val enabled: Boolean,
     ) : ServerMessage()
+
+    @Serializable
+    @SerialName("AwayModeChanged")
+    data class AwayModeChanged(
+        val active: Boolean,
+        val replies: Int = 0,
+        val message: String = "",
+        @SerialName("stopped_reason") val stoppedReason: String? = null,
+    ) : ServerMessage()
 }
 
 // === API Responses ===
@@ -196,6 +205,8 @@ data class DialogUiState(
     val queueItems: List<QueueItem> = emptyList(),
     val queueCount: Int = 0,
     val holdMode: Boolean = false,
+    /** Away Mode as last reported by the daemon; null until first fetched. */
+    val away: AwaySnapshot? = null,
     val selectedValue: String = "",
     val comment: String = "",
     val selectedOptions: Set<String> = emptySet(),
@@ -203,3 +214,81 @@ data class DialogUiState(
     val isQueueDrawerOpen: Boolean = false,
 )
 
+
+// === Away Mode ===
+//
+// Away Mode is a switch in the dialog daemon that overrides hold mode: while it is on, every
+// agent dialog is answered automatically with a saved message saying the owner cannot answer
+// and the agent should keep working. The daemon is the source of truth; the app sends the
+// owner's wishes and shows what the daemon reports back.
+
+@Serializable
+data class AwayPreset(
+    val id: String,
+    val name: String,
+    val message: String,
+)
+
+@Serializable
+data class AwayReply(
+    @SerialName("dialog_id") val dialogId: String = "",
+    val title: String = "",
+    @SerialName("at_unix") val atUnix: Long = 0,
+)
+
+@Serializable
+data class AwaySnapshot(
+    val active: Boolean = false,
+    val message: String = "",
+    @SerialName("preset_id") val presetId: String? = null,
+    @SerialName("seconds_left") val secondsLeft: Long? = null,
+    @SerialName("max_replies") val maxReplies: Int? = null,
+    val replies: Int = 0,
+    @SerialName("stopped_reason") val stoppedReason: String? = null,
+    @SerialName("hold_mode") val holdMode: Boolean = false,
+    val presets: List<AwayPreset> = emptyList(),
+    val recent: List<AwayReply> = emptyList(),
+)
+
+/** End-time choices offered when switching Away Mode on. Zero minutes means no end time. */
+enum class AwayDuration(val label: String, val minutes: Int) {
+    UNTIL_OFF("Until I switch it off", 0),
+    MIN_30("30 min", 30),
+    HOUR_1("1 h", 60),
+    HOUR_2("2 h", 120),
+    HOUR_4("4 h", 240),
+    HOUR_8("8 h", 480),
+    HOUR_12("12 h", 720),
+}
+
+/** "2h 05m", "9m 30s", "45s". */
+fun formatAwayRemaining(secs: Long): String {
+    val h = secs / 3600
+    val m = (secs % 3600) / 60
+    val s = secs % 60
+    return when {
+        h > 0 -> "%dh %02dm".format(h, m)
+        m > 0 -> "%dm %02ds".format(m, s)
+        else -> "${s}s"
+    }
+}
+
+/**
+ * The daemon's own refusal text for an Away Mode request, or null when the reply was a success.
+ * A reply that is not the expected envelope counts as a refusal: acting as if it worked would
+ * tell the owner Away Mode is on when it may not be.
+ */
+fun awayRefusal(body: String): String? {
+    return try {
+        val obj = kotlinx.serialization.json.Json.parseToJsonElement(body)
+            .let { it as? kotlinx.serialization.json.JsonObject }
+            ?: return "Unexpected reply from the daemon"
+        val ok = (obj["success"] as? kotlinx.serialization.json.JsonPrimitive)?.content == "true"
+        if (ok) null
+        else (obj["error"] as? kotlinx.serialization.json.JsonPrimitive)?.content
+            ?.takeIf { it != "null" }
+            ?: "The daemon refused the request"
+    } catch (e: Exception) {
+        "Unexpected reply from the daemon"
+    }
+}

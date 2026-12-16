@@ -143,7 +143,11 @@ fun DialogScreen(
     onMuteCurrentDialog: () -> Unit = {},
     onSeekAudio: (Float) -> Unit = {},
     onSkipToOptions: () -> Unit = {},
+    // Away Mode (auto-reply to dialogs while the owner cannot answer)
+    awayError: String? = null,
+    onAwayAction: (AwayAction) -> Unit = {},
 ) {
+    var showAway by remember { mutableStateOf(false) }
     // Initialize serverUrlInput from savedServerUrl (persisted in DataStore)
     var serverUrlInput by remember { mutableStateOf(savedServerUrl) }
     var showSettings by remember { mutableStateOf(false) }
@@ -178,6 +182,15 @@ fun DialogScreen(
         }
     }
 
+    if (showAway) {
+        AwayDialog(
+            away = dialogState.away,
+            error = awayError,
+            onAction = onAwayAction,
+            onDismiss = { showAway = false },
+        )
+    }
+
     Scaffold(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
@@ -205,6 +218,19 @@ fun DialogScreen(
                         if (connectionState.isConnected && latency != null) {
                             LatencyBadge(latency)
                             Spacer(modifier = Modifier.width(6.dp))
+                        }
+                        if (connectionState.isConnected) {
+                            IconButton(
+                                onClick = { showAway = true; onAwayAction(AwayAction.Refresh) },
+                                modifier = Modifier.size(32.dp),
+                            ) {
+                                Icon(
+                                    Icons.Default.Bedtime,
+                                    contentDescription = "Away Mode",
+                                    tint = if (dialogState.away?.active == true) Color(0xFFFF9800) else Color.Gray,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            }
                         }
                         if (connectionState.isConnected) {
                             IconButton(
@@ -250,6 +276,16 @@ fun DialogScreen(
                         }
                     },
                     actions = {
+                        // Away Mode: auto-reply to dialogs while you cannot answer
+                        if (connectionState.isConnected) {
+                            IconButton(onClick = { showAway = true; onAwayAction(AwayAction.Refresh) }) {
+                                Icon(
+                                    Icons.Default.Bedtime,
+                                    contentDescription = "Away Mode",
+                                    tint = if (dialogState.away?.active == true) Color(0xFFFF9800) else Color.Gray
+                                )
+                            }
+                        }
                         // Hold mode toggle
                         if (connectionState.isConnected) {
                             IconButton(onClick = onToggleHoldMode) {

@@ -215,6 +215,7 @@ class MainActivity : ComponentActivity() {
                 val historyLoading by dialogViewModel.historyLoading.collectAsState()
                 val latency by dialogViewModel.latency.collectAsState()
                 val snackbarMessage by dialogViewModel.snackbarMessage.collectAsState()
+                val awayError by dialogViewModel.awayError.collectAsState()
                 val isOnline by dialogViewModel.isOnline.collectAsState()
                 val queueItems by dialogViewModel.queueItems.collectAsState()
                 // Shared dialog audio state. One player process-wide, so these
@@ -754,6 +755,8 @@ class MainActivity : ComponentActivity() {
                                 onConfirm = dialogViewModel::setConfirmation,
                                 onSubmit = dialogViewModel::submitAnswer,
                                 onToggleHoldMode = dialogViewModel::toggleHoldMode,
+                                awayError = awayError,
+                                onAwayAction = dialogViewModel::onAwayAction,
                                 onFetchHistory = dialogViewModel::fetchHistory,
                                 onReinvokeDialog = dialogViewModel::reinvokeDialog,
                                 onSnackbarDismiss = dialogViewModel::dismissToast,

@@ -1335,6 +1335,41 @@ class DialogViewModel(application: Application) : AndroidViewModel(application) 
         wsClient.updateSelectedValue(confirmed.toString())
     }
 
+
+    // === Away Mode ===
+
+    private val _awayError = MutableStateFlow<String?>(null)
+    /** The daemon's refusal (or transport error) from the last Away Mode action; null when fine. */
+    val awayError = _awayError.asStateFlow()
+
+    /** Relay an Away Mode request to the daemon and surface any refusal. */
+    fun onAwayAction(action: com.example.continuumstudio.ui.dialog.AwayAction) {
+        val url = connectionState.value.serverUrl.takeIf { it.isNotBlank() } ?: run {
+            _awayError.value = "Not connected to a dialog daemon"
+            return
+        }
+        viewModelScope.launch {
+            val refusal = when (action) {
+                is com.example.continuumstudio.ui.dialog.AwayAction.Refresh -> {
+                    if (wsClient.fetchAway(url) == null) "Could not read Away Mode from the daemon" else null
+                }
+                is com.example.continuumstudio.ui.dialog.AwayAction.SetActive ->
+                    if (action.on) {
+                        wsClient.updateAway(url, active = true, message = action.message, minutes = action.minutes)
+                    } else {
+                        wsClient.updateAway(url, active = false)
+                    }
+                is com.example.continuumstudio.ui.dialog.AwayAction.ApplyMessage ->
+                    wsClient.updateAway(url, message = action.message)
+                is com.example.continuumstudio.ui.dialog.AwayAction.SavePreset ->
+                    wsClient.saveAwayPreset(url, action.name, action.message)
+                is com.example.continuumstudio.ui.dialog.AwayAction.DeletePreset ->
+                    wsClient.deleteAwayPreset(url, action.id)
+            }
+            _awayError.value = refusal
+        }
+    }
+
     /**
      * Toggle hold mode on the server
      */
