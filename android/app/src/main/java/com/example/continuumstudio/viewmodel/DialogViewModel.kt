@@ -23,6 +23,8 @@ import com.example.continuumstudio.network.CoordinatorEvent
 import com.example.continuumstudio.network.CoordinatorDialog
 import com.example.continuumstudio.network.NetworkMonitor
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -226,6 +228,7 @@ class DialogViewModel(application: Application) : AndroidViewModel(application) 
         val CF_ACCESS_CLIENT_SECRET = stringPreferencesKey("cf_access_client_secret")
         val ENDPOINTS_JSON = stringPreferencesKey("endpoints_json")
         val ACTIVE_ENDPOINT_INDEX = stringPreferencesKey("active_endpoint_index")
+        val ENDPOINTS_SEED_VERSION = stringPreferencesKey("endpoints_seed_version")
         val ENDPOINT_FALLBACK_ENABLED = booleanPreferencesKey("endpoint_fallback_enabled")
         val TTS_ENABLED = booleanPreferencesKey("tts_enabled")
         val TTS_AUTO_READ = booleanPreferencesKey("tts_auto_read")
@@ -325,6 +328,54 @@ class DialogViewModel(application: Application) : AndroidViewModel(application) 
     // Track failed endpoints for fallback
     private val failedEndpoints = mutableSetOf<Int>()
 
+    // What every enabled endpoint (not just the connected one) is holding, keyed by endpoint url.
+    // The app still has ONE live connection; this is a light status poll so a dialog waiting on
+    // another machine is visible, and so each machine can report its own name and colour.
+    private val _remoteSummaries = MutableStateFlow<Map<String, RemoteSummary>>(emptyMap())
+    val remoteSummaries: StateFlow<Map<String, RemoteSummary>> = _remoteSummaries.asStateFlow()
+
+    private val statusPollClient = okhttp3.OkHttpClient.Builder()
+        .connectTimeout(2500, java.util.concurrent.TimeUnit.MILLISECONDS)
+        .readTimeout(2500, java.util.concurrent.TimeUnit.MILLISECONDS)
+        .build()
+
+    private suspend fun pollEndpointStatus(endpoint: ServerEndpoint): RemoteSummary =
+        withContext(Dispatchers.IO) {
+            val unreachable = RemoteSummary(endpoint.name, endpoint.url, reachable = false)
+            try {
+                val request = okhttp3.Request.Builder()
+                    .url("${wsClient.buildHttpUrlForTest(endpoint.url)}/api/status")
+                    .apply {
+                        if (endpoint.cfAccessClientId.isNotBlank()) {
+                            header("CF-Access-Client-Id", endpoint.cfAccessClientId)
+                            header("CF-Access-Client-Secret", endpoint.cfAccessClientSecret)
+                        }
+                    }
+                    .build()
+                statusPollClient.newCall(request).execute().use { resp ->
+                    if (!resp.isSuccessful) return@use unreachable
+                    StatusParsing.parse(resp.body?.string().orEmpty(), endpoint.name, endpoint.url)
+                        ?: unreachable
+                }
+            } catch (e: Exception) {
+                unreachable
+            }
+        }
+
+    private fun startEndpointStatusPolling() {
+        viewModelScope.launch {
+            delay(3_000) // let the saved endpoint list load first
+            while (true) {
+                val targets = _endpoints.value.filter { it.enabled && it.url.isNotBlank() }
+                val results = kotlinx.coroutines.coroutineScope {
+                    targets.map { ep -> async { pollEndpointStatus(ep) } }.awaitAll()
+                }
+                _remoteSummaries.value = results.associateBy { it.url }
+                delay(10_000)
+            }
+        }
+    }
+
     // Saved server URL - defaults to public Cloudflare tunnel for mobile access
     val savedServerUrl: StateFlow<String> = dataStore.data.map { prefs ->
         prefs[PrefsKeys.SERVER_URL] ?: "dialog.datapunk.dev"
@@ -378,6 +429,18 @@ class DialogViewModel(application: Application) : AndroidViewModel(application) 
                         // Keep defaults
                     }
                 }
+                // Native fleet endpoints (framework, neon): a one-time, versioned top-up so an
+                // installed app learns about new machines without the user typing URLs.
+                val recordedSeed = prefs[PrefsKeys.ENDPOINTS_SEED_VERSION]?.toIntOrNull() ?: 0
+                val (seeded, seedVersion) = EndpointSeeds.topUp(_endpoints.value, recordedSeed)
+                if (seedVersion != recordedSeed) {
+                    _endpoints.value = seeded
+                    dataStore.edit { p ->
+                        p[PrefsKeys.ENDPOINTS_JSON] =
+                            kotlinx.serialization.json.Json.encodeToString(seeded)
+                        p[PrefsKeys.ENDPOINTS_SEED_VERSION] = seedVersion.toString()
+                    }
+                }
                 prefs[PrefsKeys.ACTIVE_ENDPOINT_INDEX]?.let {
                     _activeEndpointIndex.value = it.toIntOrNull() ?: 0
                 }
@@ -404,6 +467,8 @@ class DialogViewModel(application: Application) : AndroidViewModel(application) 
         
         // Initialize TTS engine
         initTts()
+
+        startEndpointStatusPolling()
         
         // Auto-connect on startup to active endpoint
         // Delay gives time for:

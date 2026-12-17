@@ -109,6 +109,8 @@ fun DialogScreen(
     activeEndpointIndex: Int = 0,
     endpointFallbackEnabled: Boolean = true,
     endpointStatus: Map<String, EndpointStatus> = emptyMap(),
+    // What each endpoint is holding right now (machine name/colour, waiting dialogs)
+    remoteSummaries: Map<String, com.example.continuumstudio.data.RemoteSummary> = emptyMap(),
     onAddEndpoint: (String, String) -> Unit = { _, _ -> },
     onRemoveEndpoint: (Int) -> Unit = {},
     onToggleEndpoint: (Int) -> Unit = {},
@@ -356,6 +358,13 @@ fun DialogScreen(
                 .fillMaxSize()
                 .padding(padding)
         ) {
+            // Dialogs waiting on OTHER machines (hidden when there are none)
+            OtherMachinesStrip(
+                endpoints = endpoints,
+                activeIndex = activeEndpointIndex,
+                summaries = remoteSummaries,
+                onSwitch = onSetActiveEndpoint,
+            )
             // Connection settings (collapsible)
             if (showSettings || !connectionState.isConnected || connectionState.isReconnecting) {
                 ConnectionCard(
@@ -455,6 +464,14 @@ fun DialogScreen(
                                                         onSeekAudio = onSeekAudio,
                                                         onSkipToOptions = onSkipToOptions,
                                                         isOffline = !connectionState.isConnected,
+                                                        machineChip = run {
+                                                            val ep = endpoints.getOrNull(activeEndpointIndex)
+                                                            com.example.continuumstudio.data.machineChipFor(
+                                                                dialogState.activeDialog.machine
+                                                                    ?: ep?.let { remoteSummaries[it.url]?.machine },
+                                                                ep?.name,
+                                                            )
+                                                        },
                                                     )
                                                 }
                                             } else {
@@ -1835,6 +1852,8 @@ fun ActiveDialogCard(
     onSkipToOptions: (() -> Unit)? = null,
     /** True when the connection is down, so the dialog is no longer answerable. */
     isOffline: Boolean = false,
+    /** Which machine this dialog is on; shown pinned above the options. */
+    machineChip: com.example.continuumstudio.data.MachineChip? = null,
 ) {
     // Three fixed zones: pinned options, scrolling reading pane, pinned action
     // dock. Only the middle zone moves, so the controls never leave the thumb
@@ -1886,6 +1905,9 @@ fun ActiveDialogCard(
                 }
             }
         }
+
+        // Who is asking, and from which machine. Pinned so it never scrolls away.
+        SourceChipsRow(machine = machineChip, agent = dialog.agent)
 
         // Choice options are pinned above the prompt: the whole point is that
         // the answer is reachable without reading or scrolling.
