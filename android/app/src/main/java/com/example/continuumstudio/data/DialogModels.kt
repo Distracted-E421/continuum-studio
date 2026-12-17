@@ -89,6 +89,10 @@ data class DialogDetails(
     @SerialName("time_remaining_ratio") val timeRemainingRatio: Float = 1.0f,
     @SerialName("is_paused") val isPaused: Boolean = false,
     val context: JsonElement? = null,
+    /** The agent session that asked. Absent for dialogs raised without an agent identity. */
+    val agent: AgentBadge? = null,
+    /** The machine whose daemon holds this dialog. Absent from daemons older than 2026-12-16. */
+    val machine: MachineBadge? = null,
 )
 
 @Serializable

@@ -370,6 +370,7 @@ class MainActivity : ComponentActivity() {
                 val activeEndpointIndex by dialogViewModel.activeEndpointIndex.collectAsState()
                 val endpointFallbackEnabled by dialogViewModel.endpointFallbackEnabled.collectAsState()
                 val endpointStatus by dialogViewModel.endpointStatus.collectAsState()
+                val remoteSummaries by dialogViewModel.remoteSummaries.collectAsState()
                 
                 // Handle events - show toasts and notifications
                 LaunchedEffect(Unit) {
@@ -794,6 +795,7 @@ class MainActivity : ComponentActivity() {
                                 activeEndpointIndex = activeEndpointIndex,
                                 endpointFallbackEnabled = endpointFallbackEnabled,
                                 endpointStatus = endpointStatus,
+                                remoteSummaries = remoteSummaries,
                                 onAddEndpoint = dialogViewModel::addEndpoint,
                                 onRemoveEndpoint = dialogViewModel::removeEndpoint,
                                 onToggleEndpoint = dialogViewModel::toggleEndpoint,
