@@ -434,7 +434,11 @@ class DialogNotificationService : Service() {
                 helper,
                 com.example.continuumstudio.service.tts.AudioPrefs.load(this),
             )
-            helper.speakDialog(title, prompt, dialogType, optionsJson, priority, dialogId)
+            if (com.example.continuumstudio.service.tts.AutoReadLedger.claim(dialogId)) {
+                helper.speakDialog(title, prompt, dialogType, optionsJson, priority, dialogId)
+            } else {
+                Log.d("DialogNotificationSvc", "dialog $dialogId is already being read; not starting it again")
+            }
         }
     }
     

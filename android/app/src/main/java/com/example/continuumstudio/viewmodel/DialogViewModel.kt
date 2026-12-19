@@ -87,6 +87,11 @@ class DialogViewModel(application: Application) : AndroidViewModel(application) 
     val ttsState: StateFlow<TtsState> = _ttsState.asStateFlow()
     
     // TTS Settings - loaded from DataStore
+    // Reading preferences arrive from DataStore a moment after the ViewModel exists. A dialog that
+    // lands in that gap used to be judged against the defaults (reading off) and then marked as
+    // handled, so it was never spoken. The dialog collector waits for this instead.
+    private val _prefsLoaded = MutableStateFlow(false)
+
     private val _ttsEnabled = MutableStateFlow(false)
     val ttsEnabled: StateFlow<Boolean> = _ttsEnabled.asStateFlow()
     
@@ -450,6 +455,7 @@ class DialogViewModel(application: Application) : AndroidViewModel(application) 
                 // Load TTS settings
                 _ttsEnabled.value = prefs[PrefsKeys.TTS_ENABLED] ?: false
                 _ttsAutoRead.value = prefs[PrefsKeys.TTS_AUTO_READ] ?: true
+                _prefsLoaded.value = true
                 _ttsSpeed.value = prefs[PrefsKeys.TTS_SPEED] ?: 1.0f
                 _audioWaitMs.value = prefs[PrefsKeys.AUDIO_WAIT_MS]
                     ?: com.example.continuumstudio.service.tts.DialogAudioPlayer.DEFAULT_WAIT_MS
@@ -528,6 +534,7 @@ class DialogViewModel(application: Application) : AndroidViewModel(application) 
                     // forgetting what was read would restart it from the top.
                     return@collect
                 }
+                _prefsLoaded.first { it }
                 if (dialog.id == lastSpokenDialogId) return@collect
                 if (dialog.id in readDialogIds) {
                     // Reconnected to a dialog that was already read; show it but
@@ -549,7 +556,13 @@ class DialogViewModel(application: Application) : AndroidViewModel(application) 
                 val muted = _mutedDialogId.value == dialog.id
                 if (_ttsEnabled.value && _ttsAutoRead.value && !muted) {
                     markRead(dialog.id)
-                    speakDialog(dialog)
+                    // The notification service can already be reading this very dialog; a second
+                    // read would cut it off and restart it, so only the first surface speaks.
+                    if (com.example.continuumstudio.service.tts.AutoReadLedger.claim(dialog.id)) {
+                        speakDialog(dialog)
+                    } else {
+                        SpeechTrace.info("dialog", "${dialog.id.take(8)} is already being read by another surface")
+                    }
                 } else {
                     Log.d(TAG, "dialog ${dialog.id} arrived; not speaking (enabled=${_ttsEnabled.value} auto=${_ttsAutoRead.value} muted=$muted)")
                 }
