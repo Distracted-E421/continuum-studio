@@ -100,6 +100,44 @@ object UsageParser {
             }
         }
 
+        // Cursor never silently disappears: a failed read is a stale row saying so, because a
+        // missing meter reads as "no Cursor data exists" rather than "the reader is down".
+        if (root["cursor"].obj()?.let { it.num("used") != null && it.num("limit") != null } != true) {
+            root["cursor_status"].obj()?.str("state")?.takeIf { it != "ok" }?.let { st ->
+                meters += UsageMeter(
+                    group = "Cursor",
+                    label = "Requests this cycle",
+                    percent = 0.0,
+                    detail = "No reading (dashboard reader: $st)",
+                    resets = null,
+                    stale = true,
+                )
+            }
+        }
+
+        // Cursor pace, from the tracker's own maths in the provider list. The headline meter says
+        // how much is spent; this one says whether the rate will finish the cycle.
+        (root["providers"].obj()?.get("list") as? kotlinx.serialization.json.JsonArray)
+            ?.firstNotNullOfOrNull { pe -> pe.obj()?.takeIf { it.str("provider") == "cursor" } }
+            ?.get("pace").obj()?.let { pace ->
+                val limit = pace.num("limit")
+                val projected = pace.num("projected_total")
+                val perDay = pace.num("daily_budget_left")
+                if (limit != null && limit > 0.0 && projected != null) {
+                    val over = projected > limit
+                    val tail = if (perDay != null) " Budget left: ${thousands(perDay)} requests per day." else ""
+                    meters += UsageMeter(
+                        group = "Cursor",
+                        label = "Pace",
+                        percent = pct(projected, limit),
+                        detail = (if (over) "On pace for ${thousands(projected)} of ${thousands(limit)}, over by ${thousands(projected - limit)}."
+                        else "On pace for ${thousands(projected)} of ${thousands(limit)}.") + tail,
+                        resets = null,
+                        stale = false,
+                    )
+                }
+            }
+
         // z.ai: the live block is fresher than the provider list's windows, so prefer it.
         root["zai"].obj()?.let { z ->
             val ok = z.bool("ok") ?: true
@@ -145,6 +183,22 @@ object UsageParser {
                     detail = detail,
                     resets = w.str("resets_at"),
                     stale = stale,
+                )
+            }
+        }
+
+        // The machine the dashboard runs on.
+        root["host"].obj()?.let { h ->
+            val used = h["mem"].obj()?.num("used_pct")
+            val name = h.str("hostname")
+            if (used != null && name != null) {
+                meters += UsageMeter(
+                    group = "Fleet: $name",
+                    label = "Memory",
+                    percent = used.coerceIn(0.0, 100.0),
+                    detail = "${used.roundToLong()}% of RAM in use",
+                    resets = null,
+                    stale = false,
                 )
             }
         }

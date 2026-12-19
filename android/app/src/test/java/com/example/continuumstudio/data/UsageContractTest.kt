@@ -29,7 +29,7 @@ class UsageContractTest {
         assertNotNull(byKey["z.ai (GLM)/5 hour window"])
         assertNotNull(byKey["z.ai (GLM)/Weekly"])
         // The provider list's own cursor/zai windows must not be drawn a second time.
-        assertEquals(1, v.meters.count { it.group == "Cursor" })
+        assertEquals(listOf("Requests this cycle", "Pace"), v.meters.filter { it.group == "Cursor" }.map { it.label })
         assertEquals(2, v.meters.count { it.group == "z.ai (GLM)" })
     }
 
@@ -114,5 +114,36 @@ class UsageContractTest {
         assertEquals("http://host:8777", UsageParser.usageBaseUrl("http://host"))
         assertEquals("https://h.example:8777", UsageParser.usageBaseUrl("https://h.example:443/x"))
         assertEquals("http://127.0.0.1:8777", UsageParser.usageBaseUrl("???"))
+    }
+
+    @Test
+    fun paceMeterSaysWhetherTheRateFinishesTheCycle() {
+        val body = """{"cursor":{"used":630,"limit":1000},"providers":{"list":[{"provider":"cursor","pace":{"limit":1000,"projected_total":2362.5,"daily_budget_left":16.82},"windows":[]}]}}"""
+        val pace = view(body).meters.first { it.label == "Pace" }
+        assertEquals(100.0, pace.percent, 0.0)
+        assertTrue(pace.detail, pace.detail.contains("over by 1,363"))
+        assertTrue(pace.detail, pace.detail.contains("17 requests per day"))
+        val fine = view("""{"providers":{"list":[{"provider":"cursor","pace":{"limit":1000,"projected_total":500.0}}]}}""").meters.single()
+        assertEquals(50.0, fine.percent, 0.0)
+        assertFalse(fine.detail.contains("over by"))
+    }
+
+    @Test
+    fun aFailedCursorReadIsAVisibleStaleRowNotAMissingOne() {
+        val m = view("""{"cursor_status":{"state":"error"}}""").meters.single()
+        assertEquals("Cursor", m.group)
+        assertTrue(m.stale)
+        assertTrue(m.detail.contains("error"))
+        // A healthy reader with no block yet adds nothing, and a present block wins.
+        assertTrue(view("""{"cursor_status":{"state":"ok"}}""").meters.isEmpty())
+        assertEquals(1, view("""{"cursor":{"used":5,"limit":1000},"cursor_status":{"state":"error"}}""").meters.size)
+    }
+
+    @Test
+    fun hostMemoryIsAFleetMeter() {
+        val m = view("""{"host":{"hostname":"Obsidian","load":[1,2,3],"mem":{"total_mb":31932,"used_pct":36.3}}}""").meters.single()
+        assertEquals("Fleet: Obsidian", m.group)
+        assertEquals(36.3, m.percent, 0.0)
+        assertEquals("36% of RAM in use", m.detail)
     }
 }
