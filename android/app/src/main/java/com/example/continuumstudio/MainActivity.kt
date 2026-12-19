@@ -51,6 +51,7 @@ import com.example.continuumstudio.ui.coordination.CoordinationDashboard
 import com.example.continuumstudio.ui.dialog.DialogScreen
 import com.example.continuumstudio.ui.parkedagents.ParkedAgentsScreen
 import com.example.continuumstudio.ui.usage.UsageScreen
+import com.example.continuumstudio.ui.agent.AgentChatScreen
 import com.example.continuumstudio.ui.settings.SettingsScreen
 import com.example.continuumstudio.ui.settings.UpdateScreen
 import com.example.continuumstudio.ui.theme.ContinuumStudioTheme
@@ -69,6 +70,7 @@ import com.example.continuumstudio.viewmodel.NetworkMonitorViewModel
 import com.example.continuumstudio.viewmodel.OfflineViewModel
 import com.example.continuumstudio.viewmodel.ParkedAgentsViewModel
 import com.example.continuumstudio.viewmodel.UsageViewModel
+import com.example.continuumstudio.viewmodel.AgentChatViewModel
 import com.example.continuumstudio.viewmodel.WidgetBayViewModel
 import com.example.continuumstudio.viewmodel.XRViewModel
 import com.example.continuumstudio.viewmodel.YouTubeViewModel
@@ -111,6 +113,7 @@ sealed class Screen(val route: String, val title: String, val icon: ImageVector)
     object Activity : Screen("activity", "Feed", Icons.Default.Timeline)
     object Parked : Screen("parked", "Parked", Icons.Default.LocalParking)
     object Usage : Screen("usage", "Usage", Icons.Default.Speed)
+    object LocalAgent : Screen("local_agent", "Local", Icons.Default.Psychology)
     object Coordination : Screen("coordination", "Coord", Icons.Default.Groups)
     object ControlSurface : Screen("control_surface", "Deck", Icons.Default.Dashboard)
     object Settings : Screen("settings", "Settings", Icons.Default.Settings)
@@ -179,6 +182,7 @@ class MainActivity : ComponentActivity() {
                 val cliAgentsViewModel: CLIAgentsViewModel = viewModel()
                 val parkedAgentsViewModel: ParkedAgentsViewModel = viewModel()
                 val usageViewModel: UsageViewModel = viewModel()
+                val agentChatViewModel: AgentChatViewModel = viewModel()
                 val networkMonitorViewModel: NetworkMonitorViewModel = viewModel()
                 val offlineViewModel: OfflineViewModel = viewModel()
                 val xrViewModel: XRViewModel = viewModel()
@@ -470,6 +474,7 @@ class MainActivity : ComponentActivity() {
                     Screen.CLIAgents,
                     Screen.Activity,
                     Screen.Usage,
+                    Screen.LocalAgent,
                     Screen.Settings
                 )
                 
@@ -868,6 +873,10 @@ class MainActivity : ComponentActivity() {
                             exitTransition = { slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Right, tween(300)) }
                         ) {
                             UsageScreen(viewModel = usageViewModel)
+                        }
+
+                        composable(Screen.LocalAgent.route) {
+                            AgentChatScreen(viewModel = agentChatViewModel)
                         }
 
                         composable(

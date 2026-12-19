@@ -93,6 +93,19 @@ class BackupRulesCoverCredentialsTest {
     }
 
     @Test
+    fun `the local agent token preferences are excluded in both rule files`() {
+        // The gateway token lives in SharedPreferences (`local_agent`), not a DataStore, so the
+        // datastore checks above would never notice it being backed up.
+        listOf("data_extraction_rules.xml", "backup_rules.xml").forEach { file ->
+            val excludes = excludeLines(file)
+            assertTrue(
+                "$file must exclude sharedpref local_agent.xml; excludes were: $excludes",
+                excludes.any { it.contains("domain=\"sharedpref\"") && it.contains("local_agent.xml") },
+            )
+        }
+    }
+
+    @Test
     fun `diagnostics directories are excluded in both rule files`() {
         listOf("data_extraction_rules.xml", "backup_rules.xml").forEach { file ->
             val excludes = excludeLines(file)
