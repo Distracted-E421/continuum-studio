@@ -4,8 +4,11 @@
 use serde_json::{json, Value};
 use std::path::{Component, Path, PathBuf};
 
-const MAX_FILE_BYTES: usize = 48 * 1024;
-const MAX_SEARCH_BYTES: usize = 8 * 1024;
+/// Tool output is prefill cost: the framework CPU measured ~22 tok/s prompt processing, so every
+/// 4 KB returned costs about 45 s before the model can answer. Keep results small.
+const MAX_FILE_BYTES: usize = 6 * 1024;
+const MAX_NOTES_BYTES: usize = 3 * 1024;
+const MAX_SEARCH_BYTES: usize = 3 * 1024;
 
 pub struct Toolbox {
     pub roots: Vec<PathBuf>,
@@ -19,7 +22,7 @@ pub fn schemas() -> Value {
       {"type":"function","function":{"name":"list_projects","description":"List the ecosystem's projects (directories under the configured roots).","parameters":{"type":"object","properties":{},"required":[]}}},
       {"type":"function","function":{"name":"project_notes","description":"Read a project's AGENTS.md (purpose, structure, hard-won lessons).","parameters":{"type":"object","properties":{"project":{"type":"string","description":"Project directory name, e.g. synapsix"}},"required":["project"]}}},
       {"type":"function","function":{"name":"repo_search","description":"Search file contents with ripgrep. Returns matching lines as path:line:text.","parameters":{"type":"object","properties":{"pattern":{"type":"string"},"project":{"type":"string","description":"Limit to one project (optional)"}},"required":["pattern"]}}},
-      {"type":"function","function":{"name":"read_file","description":"Read a text file (first 48 KB). Path is absolute or relative to the first root.","parameters":{"type":"object","properties":{"path":{"type":"string"}},"required":["path"]}}},
+      {"type":"function","function":{"name":"read_file","description":"Read a text file (first 6 KB). Path is absolute or relative to the first root.","parameters":{"type":"object","properties":{"path":{"type":"string"}},"required":["path"]}}},
       {"type":"function","function":{"name":"fleet_usage","description":"Current Cursor request counter, z.ai and Gemini quota, and the workstation's memory.","parameters":{"type":"object","properties":{},"required":[]}}}
     ])
 }
@@ -98,7 +101,7 @@ impl Toolbox {
         for root in &self.roots {
             let f = root.join(project).join("AGENTS.md");
             if let Ok(text) = std::fs::read_to_string(&f) {
-                return clip(text, MAX_FILE_BYTES);
+                return clip(text, MAX_NOTES_BYTES);
             }
         }
         format!("error: no AGENTS.md for project {project}")
@@ -133,7 +136,7 @@ impl Toolbox {
             return "error: no such project".into();
         }
         let mut cmd = tokio::process::Command::new("rg");
-        cmd.args(["-n", "--no-heading", "--max-count", "3", "--max-columns", "200", "--max-filesize", "1M"])
+        cmd.args(["-n", "--no-heading", "--max-count", "2", "--max-columns", "200", "--max-filesize", "1M"])
             .args(["-g", "!target", "-g", "!node_modules", "-g", "!.git", "-g", "!zig-cache", "-g", "!.zig-cache"])
             .arg("-e")
             .arg(pattern)
@@ -213,5 +216,25 @@ mod tests {
         let c = clip(s, 51);
         assert!(c.ends_with("[truncated]"));
         assert!(c.is_char_boundary(c.len()));
+    }
+}
+
+#[cfg(test)]
+mod size_tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn tool_output_stays_within_the_prefill_budget() {
+        let root = std::env::temp_dir().join(format!("local-agent-size-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(root.join("big")).unwrap();
+        std::fs::write(root.join("big/AGENTS.md"), "x".repeat(100_000)).unwrap();
+        std::fs::write(root.join("big/f.txt"), "y".repeat(100_000)).unwrap();
+        let tb = Toolbox { roots: vec![root], usage_url: String::new(), http: reqwest::Client::new() };
+        let notes = tb.call("project_notes", &json!({"project":"big"})).await;
+        let file = tb.call("read_file", &json!({"path":"big/f.txt"})).await;
+        assert!(notes.len() <= MAX_NOTES_BYTES + 16, "notes were {}", notes.len());
+        assert!(file.len() <= MAX_FILE_BYTES + 16, "file was {}", file.len());
+        assert!(notes.ends_with("[truncated]"));
     }
 }
