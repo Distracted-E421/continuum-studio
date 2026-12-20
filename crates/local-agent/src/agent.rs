@@ -8,6 +8,15 @@ use crate::tools::{schemas, Toolbox};
 use futures_util::StreamExt;
 use serde_json::{json, Value};
 
+/// A status from the model server, in words a person can act on. A 503 is the normal state for
+/// about two minutes after the model server restarts (it loads 21 GB), not a fault.
+pub fn describe_status(code: u16) -> String {
+    match code {
+        503 => "The model is still loading (about 2 minutes after a restart). Try again shortly.".into(),
+        c => format!("model server said HTTP {c}"),
+    }
+}
+
 /// What a client sees. One JSON object per SSE `data:` line.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Event {
@@ -109,6 +118,7 @@ impl Agent {
         use_tools: bool,
         tx: tokio::sync::mpsc::Sender<Event>,
     ) {
+        eprintln!("local-agent: chat start profile={} tools={} turns={}", profile.name, use_tools, messages.len());
         messages.insert(0, json!({"role":"system","content":SYSTEM}));
         for round in 0..=profile.max_tool_rounds {
             let allow_tools = use_tools && round < profile.max_tool_rounds;
@@ -124,8 +134,17 @@ impl Agent {
             }
             let resp = match self.http.post(format!("{}/v1/chat/completions", self.llama_url)).json(&body).send().await {
                 Ok(r) if r.status().is_success() => r,
-                Ok(r) => { let _ = tx.send(Event::Error(format!("model server said {}", r.status()))).await; return; }
-                Err(e) => { let _ = tx.send(Event::Error(format!("model server unreachable: {e}"))).await; return; }
+                Ok(r) => {
+                    let msg = describe_status(r.status().as_u16());
+                    eprintln!("local-agent: round {round}: {msg}");
+                    let _ = tx.send(Event::Error(msg)).await;
+                    return;
+                }
+                Err(e) => {
+                    eprintln!("local-agent: round {round}: model server unreachable: {e}");
+                    let _ = tx.send(Event::Error("The model server is not reachable (restarting?). Try again shortly.".into())).await;
+                    return;
+                }
             };
             let mut turn = Turn::default();
             let mut stream = resp.bytes_stream();
@@ -146,6 +165,7 @@ impl Agent {
                 }
             }
             if turn.calls.is_empty() {
+                eprintln!("local-agent: chat done after {} tool round(s)", round);
                 let _ = tx.send(Event::Done { profile: profile.name }).await;
                 return;
             }
@@ -164,6 +184,7 @@ impl Agent {
                 messages.push(json!({"role":"tool","tool_call_id":id,"content":result}));
             }
         }
+        eprintln!("local-agent: tool rounds exhausted");
         let _ = tx.send(Event::Error("tool rounds exhausted without an answer".into())).await;
     }
 }
@@ -173,6 +194,12 @@ mod tests {
     use super::*;
 
     fn chunk(v: Value) -> Value { json!({"choices":[v]}) }
+
+    #[test]
+    fn a_loading_model_reads_as_waiting_not_failure() {
+        assert!(describe_status(503).contains("loading"));
+        assert_eq!(describe_status(500), "model server said HTTP 500");
+    }
 
     #[test]
     fn text_and_thinking_stream_as_separate_events() {
