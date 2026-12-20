@@ -1056,6 +1056,7 @@ impl ContinuumStudio {
                 dialog_hold_mode: false,
                 away: continuum_studio_iced::away::AwayUi::default(),
                 usage: continuum_studio_iced::usage::UsageUi::default(),
+                agent_chat: continuum_studio_iced::agent_chat::AgentUi::default(),
                 // Activity Feed
                 activity_feed_entries: Vec::new(),
                 activity_feed_stats: FeedStats::default(),
@@ -1319,6 +1320,8 @@ struct ContinuumStudio {
     away: continuum_studio_iced::away::AwayUi,
     /// Usage tab: last snapshot from the usage dashboard service
     usage: continuum_studio_iced::usage::UsageUi,
+    /// Local agent chat (gateway on the framework laptop)
+    agent_chat: continuum_studio_iced::agent_chat::AgentUi,
     // === Activity Feed State ===
     /// Activity feed entries (most recent first)
     activity_feed_entries: Vec<FeedEntry>,
@@ -1425,6 +1428,7 @@ enum View {
     Settings,
     Logs,
     Usage,
+    LocalAgent,
 }
 
 // ============================================================================
@@ -1532,6 +1536,8 @@ enum Message {
     Away(continuum_studio_iced::away::AwayMsg),
     /// Usage tab (AI subscription meters)
     Usage(continuum_studio_iced::usage::UsageMsg),
+    /// Local agent chat
+    AgentChat(continuum_studio_iced::agent_chat::AgentMsg),
     /// Navigation
     NavigateTo(View),
     /// Change Cursor sub-tab
@@ -2419,6 +2425,10 @@ fn update(state: &mut ContinuumStudio, message: Message) -> Task<Message> {
         }
         Message::Usage(msg) => {
             return continuum_studio_iced::usage::update(&mut state.usage, msg).map(Message::Usage);
+        }
+        Message::AgentChat(msg) => {
+            return continuum_studio_iced::agent_chat::update(&mut state.agent_chat, msg)
+                .map(Message::AgentChat);
         }
         Message::DialogAction(msg) => {
             return handle_dialog_message(state, msg);
@@ -3483,6 +3493,7 @@ fn view_main_window(state: &ContinuumStudio) -> Element<'_, Message> {
         View::Settings => view_settings(state),
         View::Logs => view_logs(state),
         View::Usage => view_usage(state),
+        View::LocalAgent => continuum_studio_iced::agent_chat::view(&state.agent_chat).map(Message::AgentChat),
     };
 
     let main_content = row![
@@ -5631,6 +5642,7 @@ fn sidebar(state: &ContinuumStudio) -> Element<'_, Message> {
         nav_button("🔧  Services", View::Services, current),
         nav_button("💾  Storage", View::Storage, current),
         nav_button("📈  Usage", View::Usage, current),
+        nav_button("🤖  Local agent", View::LocalAgent, current),
         Space::new().height(Length::Fill),
         nav_button("📋  Logs", View::Logs, current),
         nav_button("⚙️  Settings", View::Settings, current),
