@@ -10,11 +10,19 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
-private val Context.appSettingsDataStore: DataStore<Preferences> by preferencesDataStore(name = "app_settings")
+// Not private: the local-agent screen reads the gateway address from the same store rather than
+// having it threaded through navigation.
+internal val Context.appSettingsDataStore: DataStore<Preferences> by preferencesDataStore(name = "app_settings")
 
 data class SettingsUiState(
     val dialogServerUrl: String = "http://100.102.101.72:8082",
     val cliAgentsServerUrl: String = "http://100.102.101.72:4001",
+    /**
+     * The Continuum local-agent gateway. Defaults to framework's tailnet address because that
+     * gateway can reach both model hosts; a phone elsewhere needs this editable rather than
+     * baked into a rebuild.
+     */
+    val localAgentGatewayUrl: String = "http://100.125.140.107:8090",
     val cfAccessClientId: String = "",
     val cfAccessClientSecret: String = "",
     val notificationsEnabled: Boolean = true,
@@ -43,6 +51,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         // Server settings
         val KEY_DIALOG_SERVER_URL = stringPreferencesKey("dialog_server_url")
         val KEY_CLI_AGENTS_SERVER_URL = stringPreferencesKey("cli_agents_server_url")
+        val KEY_LOCAL_AGENT_GATEWAY_URL = stringPreferencesKey("local_agent_gateway_url")
         val KEY_CF_ACCESS_CLIENT_ID = stringPreferencesKey("cf_access_client_id")
         val KEY_CF_ACCESS_CLIENT_SECRET = stringPreferencesKey("cf_access_client_secret")
         
@@ -73,6 +82,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         // Defaults - Use zen1's Tailscale IP for Android connectivity (primary)
         const val DEFAULT_DIALOG_SERVER_URL = "http://100.102.101.72:8082"
         const val DEFAULT_CLI_AGENTS_SERVER_URL = "http://100.102.101.72:4001"
+        const val DEFAULT_LOCAL_AGENT_GATEWAY_URL = "http://100.125.140.107:8090"
         const val DEFAULT_TRIAGE_TIMEOUT_SECS = 30L
         const val DEFAULT_UNDO_WINDOW_SECS = 10L
     }
@@ -94,6 +104,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                     current.copy(
                         dialogServerUrl = prefs[KEY_DIALOG_SERVER_URL] ?: DEFAULT_DIALOG_SERVER_URL,
                         cliAgentsServerUrl = prefs[KEY_CLI_AGENTS_SERVER_URL] ?: DEFAULT_CLI_AGENTS_SERVER_URL,
+                        localAgentGatewayUrl = prefs[KEY_LOCAL_AGENT_GATEWAY_URL] ?: DEFAULT_LOCAL_AGENT_GATEWAY_URL,
                         cfAccessClientId = prefs[KEY_CF_ACCESS_CLIENT_ID] ?: "",
                         cfAccessClientSecret = prefs[KEY_CF_ACCESS_CLIENT_SECRET] ?: "",
                         notificationsEnabled = prefs[KEY_NOTIFICATIONS_ENABLED] ?: true,
@@ -129,6 +140,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                     val state = _uiState.value
                     prefs[KEY_DIALOG_SERVER_URL] = state.dialogServerUrl
                     prefs[KEY_CLI_AGENTS_SERVER_URL] = state.cliAgentsServerUrl
+                    prefs[KEY_LOCAL_AGENT_GATEWAY_URL] = state.localAgentGatewayUrl
                     prefs[KEY_CF_ACCESS_CLIENT_ID] = state.cfAccessClientId
                     prefs[KEY_CF_ACCESS_CLIENT_SECRET] = state.cfAccessClientSecret
                     prefs[KEY_NOTIFICATIONS_ENABLED] = state.notificationsEnabled
@@ -172,6 +184,10 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     
     fun updateCliAgentsServerUrl(url: String) {
         _uiState.update { it.copy(cliAgentsServerUrl = url, isDirty = true) }
+    }
+
+    fun updateLocalAgentGatewayUrl(url: String) {
+        _uiState.update { it.copy(localAgentGatewayUrl = url, isDirty = true) }
     }
     
     fun updateCfAccessClientId(id: String) {

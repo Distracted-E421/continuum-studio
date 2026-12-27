@@ -27,6 +27,7 @@ import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
+import com.example.continuumstudio.audio.AudioFocusHelper
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -36,7 +37,6 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.continuumstudio.BuildConfig
 import com.example.continuumstudio.data.DecisionEngineConfig
 import com.example.continuumstudio.viewmodel.SettingsViewModel
 import com.example.continuumstudio.viewmodel.OtaUpdateViewModel
@@ -51,6 +51,7 @@ fun SettingsScreen(
     onNavigateToUpdates: () -> Unit = {},
     onNavigateToGeminiCapture: () -> Unit = {},
     onNavigateToAgentCamera: () -> Unit = {},
+    onNavigateToLocalAgent: () -> Unit = {},
     onSwitchToCognix: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
@@ -61,13 +62,13 @@ fun SettingsScreen(
     val otaUpdateState by otaViewModel.updateState.collectAsState()
     val availableOtaUpdate by otaViewModel.availableUpdate.collectAsState()
     
-    // Dialog TTS state was removed with the legacy "Dialog Reading" and
-    // "Activity Feed TTS" sections; the Voice section below supersedes them.
+    // Dialog TTS state
+    val dialogTtsEnabled by dialogViewModel.ttsEnabled.collectAsState()
+    val dialogTtsAutoRead by dialogViewModel.ttsAutoRead.collectAsState()
+    val dialogTtsSpeed by dialogViewModel.ttsSpeed.collectAsState()
+    val dialogTtsState by dialogViewModel.ttsState.collectAsState()
     
     var showSamsungAudioSetup by remember { mutableStateOf(false) }
-    var showAudioDiagnostics by remember { mutableStateOf(false) }
-    var showProbeBridge by remember { mutableStateOf(false) }
-    var showSpeechSettings by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         viewModel.loadSettings()
     }
@@ -83,47 +84,6 @@ fun SettingsScreen(
     
     if (showSamsungAudioSetup) {
         SamsungAudioSetupScreen(onBack = { showSamsungAudioSetup = false })
-        return
-    }
-    if (showProbeBridge) {
-        ProbeBridgeScreen(onBack = { showProbeBridge = false })
-        return
-    }
-    if (showAudioDiagnostics) {
-        AudioDiagnosticsScreen(onBack = { showAudioDiagnostics = false })
-        return
-    }
-    if (showSpeechSettings) {
-        // Reads the live audio preferences from the dialog view model, which
-        // owns them - the dialog screen and this screen must never disagree
-        // about the wait budget.
-        val audioWaitMs by dialogViewModel.audioWaitMs.collectAsState()
-        val speechRate by dialogViewModel.ttsSpeed.collectAsState()
-        val autoRead by dialogViewModel.ttsAutoRead.collectAsState()
-        val ttsEnabled by dialogViewModel.ttsEnabled.collectAsState()
-        val currentScript by dialogViewModel.currentScript.collectAsState()
-        val voice by dialogViewModel.voice.collectAsState()
-        val focusPolicy by dialogViewModel.focusPolicy.collectAsState()
-        SpeechSettingsScreen(
-            onBack = { showSpeechSettings = false },
-            waitMs = audioWaitMs,
-            onWaitMsChange = dialogViewModel::setAudioWaitMs,
-            speechRate = speechRate,
-            onSpeechRateChange = dialogViewModel::setTtsSpeed,
-            autoRead = autoRead,
-            onAutoReadChange = dialogViewModel::setTtsAutoRead,
-            enabled = ttsEnabled,
-            onEnabledChange = dialogViewModel::setTtsEnabled,
-            currentScript = currentScript,
-            onSpeakPreview = { script ->
-                dialogViewModel.speakScriptPreview(script)
-            },
-            voice = voice,
-            onVoiceChange = dialogViewModel::setVoice,
-            onPreviewVoice = dialogViewModel::previewVoice,
-            focusPolicy = focusPolicy,
-            onFocusPolicyChange = dialogViewModel::setFocusPolicy,
-        )
         return
     }
 
@@ -265,63 +225,7 @@ fun SettingsScreen(
                 Spacer(modifier = Modifier.height(16.dp))
                 SettingsSection(title = "Decision Engine", icon = Icons.Default.Settings)
             }
-
-            // Voice / TTS engine status
-            item {
-                Spacer(modifier = Modifier.height(16.dp))
-                SettingsSection(
-                    title = "Voice",
-                    icon = Icons.AutoMirrored.Filled.VolumeUp
-                )
-            }
-
-            item {
-                val easyVoiceConfigured = remember { BuildConfig.EASYVOICE_API_KEY.isNotBlank() }
-                SettingsInfo(
-                    label = "Engine",
-                    value = if (easyVoiceConfigured) "EasyVoice (Kokoro)" else "Android TTS"
-                )
-            }
-
-            item {
-                val easyVoiceConfigured = remember { BuildConfig.EASYVOICE_API_KEY.isNotBlank() }
-                SettingsInfo(
-                    label = "Fallback",
-                    value = if (easyVoiceConfigured) "Android TTS if generation fails"
-                           else "Android TTS only"
-                )
-            }
-
-            item {
-                SettingsNavigationItem(
-                    label = "Speech settings",
-                    description = "Wait budget, dictionary, script preview",
-                    onClick = { showSpeechSettings = true }
-                )
-            }
-
-            item {
-                SettingsNavigationItem(
-                    label = "Multi-app audio",
-                    description = "Control MultiSound and per-app audio focus (needs Shizuku)",
-                    onClick = { showSamsungAudioSetup = true }
-                )
-            }
-
-            item {
-                SettingsNavigationItem(
-                    label = "Audio diagnostics",
-                    description = "Inspect media session and routing when car audio misbehaves",
-                    onClick = { showAudioDiagnostics = true }
-                )
-            }
-            item {
-                SettingsNavigationItem(
-                    label = "Probe bridge",
-                    description = "Let a desktop query this phone's audio state (off by default)",
-                    onClick = { showProbeBridge = true }
-                )
-            }            
+            
             item {
                 SettingsSlider(
                     label = "Triage Timeout",
@@ -344,6 +248,207 @@ fun SettingsScreen(
                 )
             }
             
+            // Dialog TTS Section (reads dialog content aloud)
+            item {
+                Spacer(modifier = Modifier.height(16.dp))
+                SettingsSection(title = "Dialog Reading", icon = Icons.AutoMirrored.Filled.VolumeUp)
+            }
+            
+            item {
+                SettingsSwitch(
+                    label = "Read Dialogs Aloud",
+                    description = "Use text-to-speech to read dialog content",
+                    checked = dialogTtsEnabled,
+                    onCheckedChange = { dialogViewModel.setTtsEnabled(it) }
+                )
+            }
+            
+            item {
+                SettingsSwitch(
+                    label = "Auto-Read New Dialogs",
+                    description = "Automatically read when new dialogs appear",
+                    checked = dialogTtsAutoRead,
+                    onCheckedChange = { dialogViewModel.setTtsAutoRead(it) },
+                    enabled = dialogTtsEnabled
+                )
+            }
+            
+            item {
+                SettingsSlider(
+                    label = "Dialog Speech Speed",
+                    value = dialogTtsSpeed,
+                    onValueChange = { dialogViewModel.setTtsSpeed(it) },
+                    valueRange = 0.5f..2.0f,
+                    steps = 6,
+                    valueLabel = String.format("%.1fx", dialogTtsSpeed),
+                    enabled = dialogTtsEnabled
+                )
+            }
+            
+            item {
+                // Status indicator and manual speak button
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(
+                        containerColor = if (dialogTtsState.isReady) 
+                            MaterialTheme.colorScheme.secondaryContainer 
+                        else MaterialTheme.colorScheme.errorContainer
+                    )
+                ) {
+                    Row(
+                        modifier = Modifier.padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Icon(
+                            if (dialogTtsState.isReady) Icons.Default.Check else Icons.Default.Warning,
+                            contentDescription = null
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                if (dialogTtsState.isReady) "TTS Engine Ready" else "TTS Not Available",
+                                fontWeight = androidx.compose.ui.text.font.FontWeight.Medium
+                            )
+                            if (dialogTtsState.isSpeaking) {
+                                Text(
+                                    "Speaking...",
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
+                        }
+                        if (dialogTtsEnabled && dialogTtsState.isReady) {
+                            OutlinedButton(
+                                onClick = { 
+                                    if (dialogTtsState.isSpeaking) {
+                                        dialogViewModel.stopSpeaking()
+                                    } else {
+                                        dialogViewModel.speakCurrentDialog()
+                                    }
+                                }
+                            ) {
+                                Text(if (dialogTtsState.isSpeaking) "Stop" else "Speak")
+                            }
+                        }
+                    }
+                }
+            }
+            
+            // Activity Feed TTS Section
+
+            item {
+                Spacer(modifier = Modifier.height(16.dp))
+                SettingsSection(title = "Activity Feed TTS", icon = Icons.AutoMirrored.Filled.VolumeUp)
+            }
+            
+            item {
+                SettingsSwitch(
+                    label = "Enable TTS",
+                    description = "Enable text-to-speech for activity events",
+                    checked = uiState.ttsEnabled,
+                    onCheckedChange = { viewModel.updateTtsEnabled(it) }
+                )
+            }
+            
+            item {
+                SettingsSwitch(
+                    label = "Activity Feed TTS",
+                    description = "Speak activity feed events aloud",
+                    checked = uiState.ttsActivityEnabled,
+                    onCheckedChange = { viewModel.updateTtsActivityEnabled(it) },
+                    enabled = uiState.ttsEnabled
+                )
+            }
+            
+            item {
+                SettingsSwitch(
+                    label = "Tool Call Events",
+                    description = "Announce when tools are called",
+                    checked = uiState.ttsToolCallEvents,
+                    onCheckedChange = { viewModel.updateTtsToolCallEvents(it) },
+                    enabled = uiState.ttsEnabled && uiState.ttsActivityEnabled
+                )
+            }
+            
+            item {
+                SettingsSwitch(
+                    label = "Command Events",
+                    description = "Announce shell commands",
+                    checked = uiState.ttsCommandEvents,
+                    onCheckedChange = { viewModel.updateTtsCommandEvents(it) },
+                    enabled = uiState.ttsEnabled && uiState.ttsActivityEnabled
+                )
+            }
+            
+            item {
+                SettingsSwitch(
+                    label = "Dialog Events",
+                    description = "Announce dialog interactions",
+                    checked = uiState.ttsDialogEvents,
+                    onCheckedChange = { viewModel.updateTtsDialogEvents(it) },
+                    enabled = uiState.ttsEnabled && uiState.ttsActivityEnabled
+                )
+            }
+            
+            item {
+                SettingsSwitch(
+                    label = "Progress Events",
+                    description = "Announce progress updates",
+                    checked = uiState.ttsProgressEvents,
+                    onCheckedChange = { viewModel.updateTtsProgressEvents(it) },
+                    enabled = uiState.ttsEnabled && uiState.ttsActivityEnabled
+                )
+            }
+            
+            item {
+                SettingsSlider(
+                    label = "Speech Speed",
+                    value = uiState.ttsSpeed,
+                    onValueChange = { viewModel.updateTtsSpeed(it) },
+                    valueRange = 0.5f..2.0f,
+                    steps = 6,
+                    valueLabel = String.format("%.1fx", uiState.ttsSpeed),
+                    enabled = uiState.ttsEnabled
+                )
+            }
+            
+            item {
+                SettingsSwitch(
+                    label = "Use Server TTS",
+                    description = "Use server-side TTS (Obsidian) instead of device",
+                    checked = uiState.ttsUseServer,
+                    onCheckedChange = { viewModel.updateTtsUseServer(it) },
+                    enabled = uiState.ttsEnabled
+                )
+            }
+            
+            // Samsung Audio Setup (for Galaxy devices)
+            item {
+                val context = LocalContext.current
+                val isSamsung = AudioFocusHelper.isSamsungDevice()
+                if (isSamsung) {
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { showSamsungAudioSetup = true },
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.primaryContainer
+                        )
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Icon(Icons.Default.Settings, contentDescription = null)
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("Samsung Audio Setup", fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                                Text("Configure Sound Assistant and audio routing", style = MaterialTheme.typography.bodySmall)
+                            }
+                            Icon(Icons.Default.Info, contentDescription = null)
+                        }
+                    }
+                }
+            }
             // App Updates Section (OTA)
             item {
                 Spacer(modifier = Modifier.height(16.dp))
@@ -371,6 +476,51 @@ fun SettingsScreen(
                 )
             }
             
+            // Local Model Fleet Section
+            item {
+                Spacer(modifier = Modifier.height(16.dp))
+                SettingsSection(title = "Local Models", icon = Icons.Default.SmartToy)
+            }
+
+            item {
+                SettingsNavigationItem(
+                    label = "Local Agent",
+                    description = "Pick which host and model answers, then ask it",
+                    onClick = onNavigateToLocalAgent
+                )
+            }
+
+            // Local Model Fleet Section
+            item {
+                Spacer(modifier = Modifier.height(16.dp))
+                SettingsSection(title = "Local Models", icon = Icons.Default.SmartToy)
+            }
+
+            item {
+                SettingsTextField(
+                    label = "Local Agent Gateway",
+                    value = uiState.localAgentGatewayUrl,
+                    onValueChange = { viewModel.updateLocalAgentGatewayUrl(it) },
+                    placeholder = "http://100.125.140.107:8090"
+                )
+            }
+
+            item {
+                SettingsInfo(
+                    label = "Note",
+                    value = "Must be reachable from this phone. Defaults to framework, which can " +
+                        "route to every model host."
+                )
+            }
+
+            item {
+                SettingsNavigationItem(
+                    label = "Local Agent",
+                    description = "Pick which host and model answers, then ask it",
+                    onClick = onNavigateToLocalAgent
+                )
+            }
+
             // Project Ouroboros Section
             item {
                 Spacer(modifier = Modifier.height(16.dp))
@@ -420,7 +570,7 @@ fun SettingsScreen(
             item {
                 SettingsInfo(
                     label = "Build",
-                    value = if (BuildConfig.DEBUG) "Debug" else "Release"
+                    value = "Debug"
                 )
             }
             

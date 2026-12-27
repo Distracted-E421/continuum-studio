@@ -85,6 +85,7 @@ import com.example.continuumstudio.viewmodel.CognixViewModel
 import com.example.continuumstudio.ui.cognix.CognixHomeScreen
 import com.example.continuumstudio.ui.cognix.CognixPatternsScreen
 import com.example.continuumstudio.ui.cognix.CognixSettingsScreen
+import com.example.continuumstudio.ui.localagent.LocalAgentScreen
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import com.example.continuumstudio.ui.components.DisplayModeIndicator
@@ -113,6 +114,8 @@ sealed class Screen(val route: String, val title: String, val icon: ImageVector)
     object XRConfig : Screen("xr_config", "XR Config", Icons.Outlined.Tune)
     object Updates : Screen("updates", "Updates", Icons.Default.SystemUpdate)
     object Navigation : Screen("navigation", "Nav", Icons.Default.Map)
+    // Local model fleet: which host serves which model, and ask it something.
+    object LocalAgent : Screen("local_agent", "Local", Icons.Default.SmartToy)
     object GeminiCapture : Screen("gemini_capture", "Gemini Capture", Icons.Default.SmartToy)
     object AgentCamera : Screen("agent_camera", "Agent Camera", Icons.Default.CameraAlt)
     object CaptureGallery : Screen("capture_gallery", "Captures", Icons.Default.CameraAlt)
@@ -217,14 +220,6 @@ class MainActivity : ComponentActivity() {
                 val snackbarMessage by dialogViewModel.snackbarMessage.collectAsState()
                 val isOnline by dialogViewModel.isOnline.collectAsState()
                 val queueItems by dialogViewModel.queueItems.collectAsState()
-                // Shared dialog audio state. One player process-wide, so these
-                // reflect audio from the car or a notification too.
-                val playbackState by dialogViewModel.playbackState.collectAsState()
-                val mutedDialogId by dialogViewModel.mutedDialogId.collectAsState()
-                // Derived once so the dialog screen stays a pure function of
-                // its inputs: muted is per dialog, not per app.
-                val isCurrentDialogMuted = dialogState.activeDialog?.id != null &&
-                    mutedDialogId == dialogState.activeDialog?.id
                 val bayConfig by widgetBayViewModel.bayConfig.collectAsState()
                 
                 // CLI Agents state
@@ -255,20 +250,6 @@ class MainActivity : ComponentActivity() {
                 
                 // XR/Glasses state
                 val isGlassesConnected by xrViewModel.isGlassesConnected.collectAsState()
-                // Car/Android Auto mode.
-                //
-                // NOT based on UI_MODE_TYPE_CAR alone: a real Samsung S24
-                // projecting to a Subaru over USB reported NORMAL (2026-11-18).
-                // Nor on audio state, which was the previous mistake - the media
-                // session only exists during a read, so the inference was false
-                // whenever it was evaluated and the car layout never appeared.
-                //
-                // `Car`'s own connection API answers this directly; UiMode is the
-                // fallback. Not wrapped in `remember`: the answer changes when the
-                // cable is plugged in, and caching it was the bug.
-                val isDrivingMode =
-                    com.example.continuumstudio.service.tts.CarProjection
-                        .isProjecting(this@MainActivity)
                 val glassesDisplayState by xrViewModel.glassesDisplayState.collectAsState()
                 val xrLayoutMode by xrViewModel.layoutMode.collectAsState()
                 val currentDisplayMode by xrViewModel.currentDisplayMode.collectAsState()
@@ -364,7 +345,6 @@ class MainActivity : ComponentActivity() {
                 val activeEndpointIndex by dialogViewModel.activeEndpointIndex.collectAsState()
                 val endpointFallbackEnabled by dialogViewModel.endpointFallbackEnabled.collectAsState()
                 val endpointStatus by dialogViewModel.endpointStatus.collectAsState()
-                val remoteSummaries by dialogViewModel.remoteSummaries.collectAsState()
                 
                 // Handle events - show toasts and notifications
                 LaunchedEffect(Unit) {
@@ -411,7 +391,26 @@ class MainActivity : ComponentActivity() {
                             is DialogEvent.NewDialog -> {
                                 // Show toast
                                 dialogViewModel.showToast("New dialog: ${event.title}")
-
+                                
+                                // Mode-aware dialog routing:
+                                // - Android Auto: Always notify (car display handles it)
+                                // - Background: Notify (standard behavior)
+                                // - Foreground + glasses: Glasses handle it (notified via XRViewModel)
+                                val shouldShowNotification = when (currentDisplayMode) {
+                                    GlassesDisplayService.DisplayMode.ANDROID_AUTO -> true // Always notify for car
+                                    else -> !isInForeground // Standard: notify when in background
+                                }
+                                
+                                if (shouldShowNotification) {
+                                    DialogNotificationService.notifyNewDialog(
+                                        this@MainActivity,
+                                        event.id,
+                                        event.title,
+                                        event.prompt,
+                                        event.dialogType
+                                    )
+                                }
+                                
                                 // Auto-navigate to dialog screen (unless in Android Auto)
                                 if (currentDisplayMode != GlassesDisplayService.DisplayMode.ANDROID_AUTO) {
                                     navController.navigate(Screen.Dialog.route) {
@@ -420,24 +419,29 @@ class MainActivity : ComponentActivity() {
                                 }
                             }
                             is DialogEvent.DialogReady -> {
-                                // Notification is built here rather than on NewDialog,
-                                // because the NewDialog frame carries no options and a
-                                // notification without them gives the car no buttons.
-                                val shouldShowNotification = when (currentDisplayMode) {
-                                    GlassesDisplayService.DisplayMode.ANDROID_AUTO -> true // Always notify for car
-                                    else -> !isInForeground // Standard: notify when in background
-                                }
+                                // A dialog that arrived with its full payload already resolved
+                                // (the newer event shape, which carries options inline rather than
+                                // only an id). Treated like NewDialog: surface it, notify if the app
+                                // is not in front, and bring the dialog screen up.
+                                dialogViewModel.showToast("Dialog ready: ${event.title}")
 
+                                val shouldShowNotification = when (currentDisplayMode) {
+                                    GlassesDisplayService.DisplayMode.ANDROID_AUTO -> true
+                                    else -> !isInForeground
+                                }
                                 if (shouldShowNotification) {
                                     DialogNotificationService.notifyNewDialog(
                                         this@MainActivity,
                                         event.id,
                                         event.title,
                                         event.prompt,
-                                        event.dialogType,
-                                        priority = "normal",
-                                        optionsJson = event.optionsJson,
+                                        event.dialogType
                                     )
+                                }
+                                if (currentDisplayMode != GlassesDisplayService.DisplayMode.ANDROID_AUTO) {
+                                    navController.navigate(Screen.Dialog.route) {
+                                        launchSingleTop = true
+                                    }
                                 }
                             }
                             is DialogEvent.DialogCompleted -> {
@@ -454,12 +458,11 @@ class MainActivity : ComponentActivity() {
                 val navBackStackEntry by navController.currentBackStackEntryAsState()
                 val currentRoute = navBackStackEntry?.destination?.route
                 
-                // Primary destinations only. The widget dashboard and control
-                // deck are still reachable by route but no longer occupy a slot:
-                // the app's job is dialogs, so Dialog leads and the nav stays at
-                // four items instead of six.
+                // List of screens for bottom nav
                 val bottomNavScreens = listOf(
+                    Screen.Dashboard,
                     Screen.Dialog,
+                    Screen.ControlSurface,
                     Screen.CLIAgents,
                     Screen.Activity,
                     Screen.Settings
@@ -559,7 +562,7 @@ class MainActivity : ComponentActivity() {
                         isModeLoading -> Screen.ModeSelector.route
                         !hasSelectedMode -> Screen.ModeSelector.route
                         currentMode == AppMode.COGNIX -> Screen.CognixHome.route
-                        else -> Screen.Dialog.route
+                        else -> Screen.Dashboard.route
                     }
                     
                     NavHost(
@@ -581,7 +584,7 @@ class MainActivity : ComponentActivity() {
                                     onModeSelected = { mode ->
                                         appModeViewModel.selectMode(mode)
                                         val destination = when (mode) {
-                                            AppMode.CONTINUUM -> Screen.Dialog.route
+                                            AppMode.CONTINUUM -> Screen.Dashboard.route
                                             AppMode.COGNIX -> Screen.CognixHome.route
                                         }
                                         navController.navigate(destination) {
@@ -592,6 +595,11 @@ class MainActivity : ComponentActivity() {
                             }
                         }
                         
+                        // Local model fleet: pick a host and a model, then ask it.
+                        composable(Screen.LocalAgent.route) {
+                            LocalAgentScreen()
+                        }
+
                         // Cognix screens
                         composable(
                             Screen.CognixHome.route,
@@ -617,7 +625,7 @@ class MainActivity : ComponentActivity() {
                                 },
                                 onSwitchMode = {
                                     appModeViewModel.selectMode(AppMode.CONTINUUM)
-                                    navController.navigate(Screen.Dialog.route) {
+                                    navController.navigate(Screen.Dashboard.route) {
                                         popUpTo(Screen.CognixHome.route) { inclusive = true }
                                     }
                                 }
@@ -785,7 +793,6 @@ class MainActivity : ComponentActivity() {
                                 activeEndpointIndex = activeEndpointIndex,
                                 endpointFallbackEnabled = endpointFallbackEnabled,
                                 endpointStatus = endpointStatus,
-                                remoteSummaries = remoteSummaries,
                                 onAddEndpoint = dialogViewModel::addEndpoint,
                                 onRemoveEndpoint = dialogViewModel::removeEndpoint,
                                 onToggleEndpoint = dialogViewModel::toggleEndpoint,
@@ -799,7 +806,6 @@ class MainActivity : ComponentActivity() {
                                 onToggleQueueDrawer = dialogViewModel::toggleQueueDrawer,
                                 // XR Mode (phone as input device when glasses connected)
                                 isXRMode = isGlassesConnected,
-                                isDrivingMode = isDrivingMode,
                                 onXROptionIndexChange = { index ->
                                     xrViewModel.updateSelectedOption(index)
                                 },
@@ -812,17 +818,7 @@ class MainActivity : ComponentActivity() {
                                 // Coordinator v2 API
                                 useCoordinatorV2 = useCoordinatorV2,
                                 onUseCoordinatorV2Change = dialogViewModel::setUseCoordinatorV2,
-                                coordinatorSurfaceId = coordinatorSurfaceId,
-                                // Audio transport for the dialog page. Because AudioHub
-                                // owns one player, these controls act on audio started
-                                // from anywhere, including the car.
-                                playbackState = playbackState,
-                                isCurrentDialogMuted = isCurrentDialogMuted,
-                                onPlayPauseAudio = dialogViewModel::togglePlaybackPause,
-                                onStopAudio = dialogViewModel::stopSpeaking,
-                                onMuteCurrentDialog = dialogViewModel::muteCurrentDialog,
-                                onSeekAudio = dialogViewModel::seekPlayback,
-                                onSkipToOptions = dialogViewModel::skipToOptions,
+                                coordinatorSurfaceId = coordinatorSurfaceId
                             )
                         }
                         
@@ -878,6 +874,11 @@ class MainActivity : ComponentActivity() {
                                 },
                                 onNavigateToAgentCamera = {
                                     navController.navigate(Screen.AgentCamera.route) {
+                                        launchSingleTop = true
+                                    }
+                                },
+                                onNavigateToLocalAgent = {
+                                    navController.navigate(Screen.LocalAgent.route) {
                                         launchSingleTop = true
                                     }
                                 },
@@ -995,32 +996,10 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         isInForeground = true
-        // Tell the background watcher to stay quiet: this Activity has its own
-        // connection and shows its own notifications, so both firing would notify
-        // every dialog twice.
-        DialogNotificationService.setAppInForeground(true)
     }
-
+    
     override fun onPause() {
         super.onPause()
         isInForeground = false
-        DialogNotificationService.setAppInForeground(false)
     }
 }
-
-/**
- * True when audio is being routed to a remote capture path.
- *
- * `TYPE_REMOTE_SUBMIX` (25) appears when a media stream is being sent somewhere
- * other than a local output - in practice, Android Auto handing the head unit its
- * audio over USB. Useful as evidence in the report, but deliberately NOT used to
- * decide the layout any more: it only exists while audio is routing, so it is
- * false exactly when a layout decision is usually taken.
- */
-private fun hasRemoteSubmix(context: android.content.Context): Boolean = runCatching {
-    val am = context.getSystemService(android.content.Context.AUDIO_SERVICE)
-        as? android.media.AudioManager ?: return@runCatching false
-    am.getDevices(android.media.AudioManager.GET_DEVICES_OUTPUTS).any { d ->
-        d.type == android.media.AudioDeviceInfo.TYPE_REMOTE_SUBMIX
-    }
-}.getOrDefault(false)
