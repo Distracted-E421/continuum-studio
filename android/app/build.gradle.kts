@@ -41,10 +41,13 @@ android {
         targetSdk = 36
         // versionCode must match OtaUpdateManager.extractVersionCode(tag):
         // major*10000 + minor*100 + patch, or every check reports an "update".
-        // 1.19.67 = 11967, one past the published v1.19.66 release, so the in-app
-        // updater can actually offer this build rather than seeing itself as current.
-        versionCode = 11967
-        versionName = "1.19.67"
+        // 1.20.0 = 12000. Minor bump, not a patch, because the applicationId changed
+        // (com.example.continuumstudio -> dev.continuumlogic.continuumstudio) and Android
+        // treats that as a DIFFERENT app: the old install must be uninstalled first and its
+        // settings do not carry over. A minor version makes that visible rather than
+        // pretending it is a routine patch.
+        versionCode = 12000
+        versionName = "1.20.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         
