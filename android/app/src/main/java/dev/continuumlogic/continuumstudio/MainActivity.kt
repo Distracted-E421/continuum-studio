@@ -464,6 +464,7 @@ class MainActivity : ComponentActivity() {
                     Screen.Dialog,
                     Screen.ControlSurface,
                     Screen.CLIAgents,
+                    Screen.LocalAgent,
                     Screen.Activity,
                     Screen.Settings
                 )

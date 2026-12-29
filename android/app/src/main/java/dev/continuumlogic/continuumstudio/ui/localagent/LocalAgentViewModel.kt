@@ -53,7 +53,14 @@ class LocalAgentViewModel(
      */
     fun setGateway(url: String) {
         val trimmed = url.trim()
-        if (trimmed.isBlank() || trimmed == _state.value.baseUrl) return
+        if (trimmed.isBlank()) return
+        if (trimmed == _state.value.baseUrl) {
+            // Same address: still refresh if nothing has loaded yet. Otherwise the screen sits
+            // empty forever when the default already matches (which it does out of the box),
+            // because the only caller that sets it is a LaunchedEffect that runs once.
+            if (_state.value.catalog == null && !_state.value.loading) refreshCatalog()
+            return
+        }
         client = client.updateConfig(newBaseUrl = trimmed)
         _state.update {
             it.copy(

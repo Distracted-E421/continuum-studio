@@ -21,6 +21,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.continuumlogic.continuumstudio.viewmodel.appSettingsDataStore
+import dev.continuumlogic.continuumstudio.viewmodel.SettingsViewModel
 import kotlinx.coroutines.flow.first
 import dev.continuumlogic.continuumstudio.data.FleetDevice
 import dev.continuumlogic.continuumstudio.data.FleetModel
@@ -50,10 +51,18 @@ fun LocalAgentScreen(
     // The gateway address is owned by Settings, so read it from the same DataStore rather than
     // threading it through navigation. Pointing the app at a different host must not need a
     // rebuild, and this screen is often where a wrong address first becomes obvious.
+    //
+    // Fall back to the shared default when the preference is absent OR blank. The ViewModel's own
+    // default and SettingsViewModel.DEFAULT_LOCAL_AGENT_GATEWAY_URL are the same value today, but
+    // relying on two copies drifting together is how this screen silently pointed at nothing:
+    // an empty stored value used to skip setGateway entirely.
     LaunchedEffect(Unit) {
         val prefs = context.appSettingsDataStore.data.first()
         val configured = prefs[stringPreferencesKey("local_agent_gateway_url")]
-        if (!configured.isNullOrBlank()) viewModel.setGateway(configured)
+        viewModel.setGateway(
+            configured?.takeIf { it.isNotBlank() }
+                ?: SettingsViewModel.DEFAULT_LOCAL_AGENT_GATEWAY_URL
+        )
     }
 
     LaunchedEffect(state.toast) {
