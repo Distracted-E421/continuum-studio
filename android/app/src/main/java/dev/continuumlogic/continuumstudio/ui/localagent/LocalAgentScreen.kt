@@ -23,8 +23,13 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.continuumlogic.continuumstudio.viewmodel.appSettingsDataStore
 import dev.continuumlogic.continuumstudio.viewmodel.SettingsViewModel
 import kotlinx.coroutines.flow.first
+import dev.continuumlogic.continuumstudio.data.ChatConversation
+import dev.continuumlogic.continuumstudio.data.ChatStore
+import dev.continuumlogic.continuumstudio.data.ChatTurn
 import dev.continuumlogic.continuumstudio.data.FleetDevice
 import dev.continuumlogic.continuumstudio.data.FleetModel
+import dev.continuumlogic.continuumstudio.data.SavedDoc
+import java.io.File
 
 /**
  * Where a local chat runs: which host, which model, how hard it thinks.
@@ -47,6 +52,18 @@ fun LocalAgentScreen(
     val state by viewModel.state.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
+    var showHistory by remember { mutableStateOf(false) }
+    var showDocs by remember { mutableStateOf(false) }
+
+    // Give the ViewModel a place to persist conversations. Built here rather than injected
+    // through a factory because the files dir needs a Context, and this is the only screen
+    // that stores anything.
+    LaunchedEffect(Unit) {
+        viewModel.attachStore(
+            ChatStore(File(context.filesDir, ChatStore.DIR_NAME))
+        )
+        viewModel.loadHistory()
+    }
 
     // The gateway address is owned by Settings, so read it from the same DataStore rather than
     // threading it through navigation. Pointing the app at a different host must not need a
@@ -236,16 +253,285 @@ fun LocalAgentScreen(
                 }
             }
 
-            if (state.reply.isNotEmpty() || state.sending) {
+            // ---- conversation ----
+            //
+            // The prompt is drawn as a turn of its own. A history that shows only answers is
+            // unreadable after two exchanges: you cannot tell what was asked, and re-asking a
+            // useful question means retyping it.
+            val turns = state.visibleTurns()
+            if (turns.isNotEmpty()) {
                 item {
-                    Card(Modifier.fillMaxWidth()) {
-                        Column(Modifier.padding(12.dp)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        SectionHeader("Conversation", Icons.Default.Forum)
+                        Spacer(Modifier.weight(1f))
+                        TextButton(onClick = { viewModel.saveCurrentAsDoc() }) {
+                            Icon(
+                                Icons.Default.BookmarkAdd,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(Modifier.width(4.dp))
+                            Text("Save", fontSize = 12.sp)
+                        }
+                        TextButton(onClick = { viewModel.newConversation() }) {
+                            Text("New", fontSize = 12.sp)
+                        }
+                    }
+                }
+
+                items(turns) { turn ->
+                    ChatTurnCard(
+                        turn = turn,
+                        streaming = state.sending && turn == turns.last() && !turn.isUser,
+                        onSave = { viewModel.saveTurnAsDoc(turn) },
+                        onReuse = {
+                            // Put the prompt back in the box: re-running a question against a
+                            // different depth or model is the common follow-up.
+                            if (turn.isUser) viewModel.setPrompt(turn.text)
+                        }
+                    )
+                }
+            }
+
+            // ---- saved history and docs ----
+            item {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick = { showHistory = true }) {
+                        Icon(
+                            Icons.Default.History,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(Modifier.width(4.dp))
+                        Text("History (${state.conversations.size})", fontSize = 12.sp)
+                    }
+                    TextButton(onClick = { showDocs = true }) {
+                        Icon(
+                            Icons.Default.Description,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(Modifier.width(4.dp))
+                        Text("Docs (${state.docs.size})", fontSize = 12.sp)
+                    }
+                }
+            }
+        }
+    }
+
+    if (showHistory) {
+        HistorySheet(
+            conversations = state.conversations,
+            onOpen = {
+                viewModel.openConversation(it)
+                showHistory = false
+            },
+            onDelete = { viewModel.deleteConversation(it) },
+            onDismiss = { showHistory = false }
+        )
+    }
+
+    if (showDocs) {
+        DocsSheet(
+            docs = state.docs,
+            onDelete = { viewModel.deleteDoc(it) },
+            onDismiss = { showDocs = false }
+        )
+    }
+}
+
+/** One turn, drawn as a chat bubble with the actions that are worth having on a phone. */
+@Composable
+private fun ChatTurnCard(
+    turn: ChatTurn,
+    streaming: Boolean,
+    onSave: () -> Unit,
+    onReuse: () -> Unit
+) {
+    val isUser = turn.isUser
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = if (isUser) {
+                MaterialTheme.colorScheme.secondaryContainer
+            } else {
+                MaterialTheme.colorScheme.surfaceVariant
+            }
+        )
+    ) {
+        Column(Modifier.padding(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    if (isUser) "You" else (turn.model ?: "Assistant"),
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Spacer(Modifier.weight(1f))
+                if (streaming) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(12.dp),
+                        strokeWidth = 2.dp
+                    )
+                }
+            }
+            Spacer(Modifier.height(4.dp))
+            Text(
+                turn.text.ifEmpty { "..." },
+                fontFamily = if (isUser) FontFamily.Default else FontFamily.Monospace,
+                fontSize = 13.sp
+            )
+            if (!streaming && turn.text.isNotBlank()) {
+                Row {
+                    if (isUser) {
+                        TextButton(onClick = onReuse, contentPadding = PaddingValues(4.dp)) {
+                            Text("Reuse", fontSize = 11.sp)
+                        }
+                    } else {
+                        TextButton(onClick = onSave, contentPadding = PaddingValues(4.dp)) {
+                            Text("Save as doc", fontSize = 11.sp)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Saved conversations, newest first. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun HistorySheet(
+    conversations: List<ChatConversation>,
+    onOpen: (String) -> Unit,
+    onDelete: (String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        LazyColumn(
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            item {
+                Text("Saved conversations", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            }
+            if (conversations.isEmpty()) {
+                item {
+                    Text(
+                        "Nothing saved yet. A conversation is kept as soon as you ask " +
+                            "the first question.",
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            items(conversations) { chat ->
+                Card(Modifier.fillMaxWidth()) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.padding(12.dp)
+                    ) {
+                        Column(Modifier.weight(1f)) {
                             Text(
-                                state.reply.ifEmpty { "..." },
-                                fontFamily = FontFamily.Monospace,
-                                fontSize = 13.sp
+                                chat.title,
+                                fontWeight = FontWeight.Medium,
+                                fontSize = 13.sp,
+                                maxLines = 2
+                            )
+                            Text(
+                                "${chat.turns.size} turns",
+                                fontSize = 11.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
+                        TextButton(onClick = { onOpen(chat.id) }) { Text("Open") }
+                        IconButton(onClick = { onDelete(chat.id) }) {
+                            Icon(
+                                Icons.Default.Delete,
+                                contentDescription = "Delete",
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Documents the user asked to keep. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DocsSheet(
+    docs: List<SavedDoc>,
+    onDelete: (String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val context = LocalContext.current
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        LazyColumn(
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            item {
+                Text("Saved docs", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            }
+            if (docs.isEmpty()) {
+                item {
+                    Text(
+                        "Nothing saved. Use \"Save\" on a conversation or " +
+                            "\"Save as doc\" on an answer.",
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            items(docs) { doc ->
+                Card(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(12.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                doc.name,
+                                fontWeight = FontWeight.Medium,
+                                fontSize = 13.sp,
+                                maxLines = 2,
+                                modifier = Modifier.weight(1f)
+                            )
+                            IconButton(onClick = {
+                                // Copy rather than share: the point is to move text into another
+                                // app, and a share sheet in front of every save is friction.
+                                val cm = context.getSystemService(
+                                    android.content.Context.CLIPBOARD_SERVICE
+                                ) as android.content.ClipboardManager
+                                cm.setPrimaryClip(
+                                    android.content.ClipData.newPlainText(doc.name, doc.content)
+                                )
+                            }) {
+                                Icon(
+                                    Icons.Default.ContentCopy,
+                                    contentDescription = "Copy",
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                            IconButton(onClick = { onDelete(doc.id) }) {
+                                Icon(
+                                    Icons.Default.Delete,
+                                    contentDescription = "Delete",
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                        }
+                        Text(
+                            doc.content,
+                            fontSize = 11.sp,
+                            fontFamily = FontFamily.Monospace,
+                            maxLines = 4,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
             }

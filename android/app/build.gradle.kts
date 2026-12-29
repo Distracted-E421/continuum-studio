@@ -46,8 +46,8 @@ android {
         // treats that as a DIFFERENT app: the old install must be uninstalled first and its
         // settings do not carry over. A minor version makes that visible rather than
         // pretending it is a routine patch.
-        versionCode = 12002
-        versionName = "1.20.2"
+        versionCode = 12003
+        versionName = "1.20.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         
