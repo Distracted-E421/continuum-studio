@@ -30,13 +30,13 @@ val easyVoiceApiKey: String = run {
 }
 
 android {
-    namespace = "com.example.continuumstudio"
+    namespace = "dev.continuumlogic.continuumstudio"
     compileSdk {
         version = release(36)
     }
 
     defaultConfig {
-        applicationId = "com.example.continuumstudio"
+        applicationId = "dev.continuumlogic.continuumstudio"
         minSdk = 34
         targetSdk = 36
         // versionCode must match OtaUpdateManager.extractVersionCode(tag):

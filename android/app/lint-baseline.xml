@@ -7,7 +7,7 @@
         errorLine1="        NotificationManagerCompat.from(this)"
         errorLine2="        ^">
         <location
-            file="src/main/java/com/example/continuumstudio/service/AutoReplyService.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/service/AutoReplyService.kt"
             line="319"
             column="9"/>
     </issue>
@@ -18,7 +18,7 @@
         errorLine1="        NotificationManagerCompat.from(this)"
         errorLine2="        ^">
         <location
-            file="src/main/java/com/example/continuumstudio/service/AutoReplyService.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/service/AutoReplyService.kt"
             line="636"
             column="9"/>
     </issue>
@@ -29,7 +29,7 @@
         errorLine1="        NotificationManagerCompat.from(this)"
         errorLine2="        ^">
         <location
-            file="src/main/java/com/example/continuumstudio/service/AutoReplyService.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/service/AutoReplyService.kt"
             line="649"
             column="9"/>
     </issue>
@@ -40,7 +40,7 @@
         errorLine1="        return when (telephonyManager?.dataNetworkType) {"
         errorLine2="                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/example/continuumstudio/viewmodel/NetworkMonitorViewModel.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/viewmodel/NetworkMonitorViewModel.kt"
             line="261"
             column="22"/>
     </issue>
@@ -51,7 +51,7 @@
         errorLine1="        return when (telephonyManager?.dataNetworkType) {"
         errorLine2="                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/example/continuumstudio/viewmodel/NetworkMonitorViewModel.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/viewmodel/NetworkMonitorViewModel.kt"
             line="261"
             column="22"/>
     </issue>
@@ -62,7 +62,7 @@
         errorLine1="                            &quot;Lat: ${String.format(&quot;%.6f&quot;, currentLocation.latitude)}&quot;,"
         errorLine2="                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/example/continuumstudio/ui/navigation/NavigationScreen.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/ui/navigation/NavigationScreen.kt"
             line="387"
             column="37"/>
     </issue>
@@ -73,7 +73,7 @@
         errorLine1="                            &quot;Lon: ${String.format(&quot;%.6f&quot;, currentLocation.longitude)}&quot;,"
         errorLine2="                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/example/continuumstudio/ui/navigation/NavigationScreen.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/ui/navigation/NavigationScreen.kt"
             line="391"
             column="37"/>
     </issue>
@@ -84,7 +84,7 @@
         errorLine1="        String.format(&quot;%.1f mi&quot;, meters / 1609.34)"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/example/continuumstudio/ui/navigation/NavigationScreen.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/ui/navigation/NavigationScreen.kt"
             line="629"
             column="9"/>
     </issue>
@@ -95,7 +95,7 @@
         errorLine1="        String.format(&quot;%d ft&quot;, (meters * 3.28084).toInt())"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/example/continuumstudio/ui/navigation/NavigationScreen.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/ui/navigation/NavigationScreen.kt"
             line="631"
             column="9"/>
     </issue>
@@ -106,7 +106,7 @@
         errorLine1="            String.format(&quot;%.1f mi&quot;, meters / 1609.34)"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/example/continuumstudio/viewmodel/NavigationViewModel.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/viewmodel/NavigationViewModel.kt"
             line="310"
             column="13"/>
     </issue>
@@ -117,7 +117,7 @@
         errorLine1="            String.format(&quot;%d ft&quot;, (meters * 3.28084).toInt())"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/example/continuumstudio/viewmodel/NavigationViewModel.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/viewmodel/NavigationViewModel.kt"
             line="312"
             column="13"/>
     </issue>
@@ -128,7 +128,7 @@
         errorLine1="            String.format(&quot;%d hr %d min&quot;, mins / 60, mins % 60)"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/example/continuumstudio/viewmodel/NavigationViewModel.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/viewmodel/NavigationViewModel.kt"
             line="319"
             column="13"/>
     </issue>
@@ -139,7 +139,7 @@
         errorLine1="            String.format(&quot;%d:%02d:%02d&quot;, hours, minutes, seconds)"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/example/continuumstudio/service/NowPlayingService.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/service/NowPlayingService.kt"
             line="205"
             column="13"/>
     </issue>
@@ -150,7 +150,7 @@
         errorLine1="            String.format(&quot;%d:%02d&quot;, minutes, seconds)"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/example/continuumstudio/service/NowPlayingService.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/service/NowPlayingService.kt"
             line="207"
             column="13"/>
     </issue>
@@ -161,7 +161,7 @@
         errorLine1="                    valueLabel = String.format(&quot;%.1fx&quot;, dialogTtsSpeed),"
         errorLine2="                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/example/continuumstudio/ui/settings/SettingsScreen.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/ui/settings/SettingsScreen.kt"
             line="279"
             column="34"/>
     </issue>
@@ -172,7 +172,7 @@
         errorLine1="                    valueLabel = String.format(&quot;%.1fx&quot;, uiState.ttsSpeed),"
         errorLine2="                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/example/continuumstudio/ui/settings/SettingsScreen.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/ui/settings/SettingsScreen.kt"
             line="405"
             column="34"/>
     </issue>
@@ -183,7 +183,7 @@
         errorLine1="        else -> String.format(&quot;%.1f MB&quot;, bytes / (1024.0 * 1024.0))"
         errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/example/continuumstudio/ui/settings/UpdateScreen.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/ui/settings/UpdateScreen.kt"
             line="549"
             column="17"/>
     </issue>
@@ -194,7 +194,7 @@
         errorLine1="                    Text(&quot;Font Scale: ${String.format(&quot;%.1f&quot;, glassesTheme.fontScale)}x&quot;)"
         errorLine2="                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/example/continuumstudio/ui/xr/XRConfigScreen.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/ui/xr/XRConfigScreen.kt"
             line="379"
             column="41"/>
     </issue>
@@ -205,7 +205,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -216,7 +216,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -227,7 +227,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -238,7 +238,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -249,7 +249,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -260,7 +260,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -271,7 +271,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -282,7 +282,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -293,7 +293,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -304,7 +304,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -315,7 +315,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -326,7 +326,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -337,7 +337,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -348,7 +348,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -359,7 +359,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -370,7 +370,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -381,7 +381,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -392,7 +392,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -403,7 +403,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -414,7 +414,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -425,7 +425,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -436,7 +436,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -447,7 +447,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -458,7 +458,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -469,7 +469,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -480,7 +480,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -491,7 +491,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -502,7 +502,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -513,7 +513,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -524,7 +524,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -535,7 +535,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -546,7 +546,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -557,7 +557,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -568,7 +568,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -579,7 +579,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -590,7 +590,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -601,7 +601,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -612,7 +612,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -623,7 +623,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -634,7 +634,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -645,7 +645,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -656,7 +656,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -667,7 +667,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -678,7 +678,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -689,7 +689,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -700,7 +700,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -711,7 +711,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -722,7 +722,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -733,7 +733,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -744,7 +744,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -755,7 +755,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -766,7 +766,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -777,7 +777,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -788,7 +788,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -799,7 +799,7 @@
         errorLine1="    private val requestPermissionLauncher = registerForActivityResult("
         errorLine2="                                            ^">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="126"
             column="45"/>
     </issue>
@@ -839,11 +839,11 @@
 
     <issue
         id="UnspecifiedRegisterReceiverFlag"
-        message="`installReceiver` is missing `RECEIVER_EXPORTED` or `RECEIVER_NOT_EXPORTED` flag for unprotected broadcasts registered for com.example.continuumstudio.INSTALL_STATUS"
+        message="`installReceiver` is missing `RECEIVER_EXPORTED` or `RECEIVER_NOT_EXPORTED` flag for unprotected broadcasts registered for dev.continuumlogic.continuumstudio.INSTALL_STATUS"
         errorLine1="            context.registerReceiver(installReceiver, filter)"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/example/continuumstudio/update/UpdateInstaller.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/update/UpdateInstaller.kt"
             line="75"
             column="13"/>
     </issue>
@@ -1228,7 +1228,7 @@
         errorLine1="            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {"
         errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/example/continuumstudio/service/DialogNotificationService.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/service/DialogNotificationService.kt"
             line="78"
             column="17"/>
     </issue>
@@ -1239,7 +1239,7 @@
         errorLine1="        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/example/continuumstudio/service/DialogNotificationService.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/service/DialogNotificationService.kt"
             line="273"
             column="13"/>
     </issue>
@@ -1250,7 +1250,7 @@
         errorLine1="        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/example/continuumstudio/service/DialogTTSHelper.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/service/DialogTTSHelper.kt"
             line="317"
             column="13"/>
     </issue>
@@ -1261,7 +1261,7 @@
         errorLine1="        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/example/continuumstudio/service/DialogTTSHelper.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/service/DialogTTSHelper.kt"
             line="357"
             column="13"/>
     </issue>
@@ -1272,7 +1272,7 @@
         errorLine1="        val isMultiWindow = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N &amp;&amp; context is Activity) {"
         errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/example/continuumstudio/util/DisplayModeHelper.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/util/DisplayModeHelper.kt"
             line="160"
             column="33"/>
     </issue>
@@ -1283,7 +1283,7 @@
         errorLine1="            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {"
         errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/example/continuumstudio/service/GlassesDisplayService.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/service/GlassesDisplayService.kt"
             line="64"
             column="17"/>
     </issue>
@@ -1294,7 +1294,7 @@
         errorLine1="        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/example/continuumstudio/service/GlassesDisplayService.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/service/GlassesDisplayService.kt"
             line="399"
             column="13"/>
     </issue>
@@ -1305,7 +1305,7 @@
         errorLine1="        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/example/continuumstudio/MainActivity.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/MainActivity.kt"
             line="140"
             column="13"/>
     </issue>
@@ -1316,7 +1316,7 @@
         errorLine1="            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {"
         errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/example/continuumstudio/update/OtaUpdateManager.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/update/OtaUpdateManager.kt"
             line="61"
             column="17"/>
     </issue>
@@ -1327,7 +1327,7 @@
         errorLine1="            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {"
         errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/example/continuumstudio/update/OtaUpdateManager.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/update/OtaUpdateManager.kt"
             line="273"
             column="17"/>
     </issue>
@@ -1338,7 +1338,7 @@
         errorLine1="        dynamicColor &amp;&amp; Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {"
         errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/example/continuumstudio/ui/theme/Theme.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/ui/theme/Theme.kt"
             line="44"
             column="25"/>
     </issue>
@@ -1349,7 +1349,7 @@
         errorLine1="        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/example/continuumstudio/update/UpdateInstaller.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/update/UpdateInstaller.kt"
             line="72"
             column="13"/>
     </issue>
@@ -1360,7 +1360,7 @@
         errorLine1="            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {"
         errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/example/continuumstudio/update/UpdateInstaller.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/update/UpdateInstaller.kt"
             line="97"
             column="17"/>
     </issue>
@@ -1371,7 +1371,7 @@
         errorLine1="        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {"
         errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/example/continuumstudio/update/UpdateInstaller.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/update/UpdateInstaller.kt"
             line="174"
             column="20"/>
     </issue>
@@ -1382,7 +1382,7 @@
         errorLine1="        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/example/continuumstudio/update/UpdateInstaller.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/update/UpdateInstaller.kt"
             line="185"
             column="13"/>
     </issue>
@@ -1393,7 +1393,7 @@
         errorLine1="            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {"
         errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/example/continuumstudio/update/UpdateManager.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/update/UpdateManager.kt"
             line="280"
             column="17"/>
     </issue>
@@ -1404,7 +1404,7 @@
         errorLine1="    // Service binding for persistent mode theme updates"
         errorLine2="    ^">
         <location
-            file="src/main/java/com/example/continuumstudio/viewmodel/XRViewModel.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/viewmodel/XRViewModel.kt"
             line="42"
             column="5"/>
     </issue>
@@ -1571,7 +1571,7 @@
         errorLine1="                Intent(Intent.ACTION_VIEW, Uri.parse(action.target)).apply {"
         errorLine2="                                           ~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/example/continuumstudio/xrcontrol/ActionExecutor.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/xrcontrol/ActionExecutor.kt"
             line="195"
             column="44"/>
     </issue>
@@ -1582,7 +1582,7 @@
         errorLine1="    val greenColor = AndroidColor.parseColor(&quot;#00FF00&quot;)"
         errorLine2="                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/example/continuumstudio/ui/glasses/OsmMapOverlay.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/ui/glasses/OsmMapOverlay.kt"
             line="190"
             column="22"/>
     </issue>
@@ -1593,7 +1593,7 @@
         errorLine1="    val darkGreen = AndroidColor.parseColor(&quot;#003300&quot;)"
         errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/example/continuumstudio/ui/glasses/OsmMapOverlay.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/ui/glasses/OsmMapOverlay.kt"
             line="191"
             column="21"/>
     </issue>
@@ -1604,7 +1604,7 @@
         errorLine1="            data = android.net.Uri.parse(&quot;samsungapps://ProductDetail/$packageName&quot;)"
         errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/example/continuumstudio/ui/settings/SamsungAudioSetupScreen.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/ui/settings/SamsungAudioSetupScreen.kt"
             line="291"
             column="20"/>
     </issue>
@@ -1615,7 +1615,7 @@
         errorLine1="            data = android.net.Uri.parse(&quot;samsungapps://ProductDetail/$packageName&quot;)"
         errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/example/continuumstudio/ui/settings/SamsungAudioSetupScreen.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/ui/settings/SamsungAudioSetupScreen.kt"
             line="291"
             column="20"/>
     </issue>
@@ -1626,7 +1626,7 @@
         errorLine1="                Uri.parse(&quot;package:${context.packageName}&quot;)"
         errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/example/continuumstudio/update/UpdateInstaller.kt"
+            file="src/main/java/dev/continuumlogic/continuumstudio/update/UpdateInstaller.kt"
             line="188"
             column="17"/>
     </issue>
