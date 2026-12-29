@@ -557,10 +557,26 @@ class MainActivity : ComponentActivity() {
                     AdaptiveLayout(
                         displayInfo = displayInfo,
                         primaryContent = {
-                    // Determine start destination based on mode
+                    // Determine start destination based on mode.
+                    //
+                    // A stale COGNIX mode used to be a trap: the app launched straight into
+                    // CognixHome, which points at a Cognix server that may be offline, so the
+                    // user saw a "Not connected" screen with none of the Continuum/dialog UI and
+                    // no mode selector (that only appears when NO mode is stored). Recovering
+                    // required knowing Settings -> switch mode. Measured 2026-12-29: the stored
+                    // mode was COGNIX and the server (100.89.3.87:4200) was down, which read as
+                    // "the dialog interface is broken".
+                    //
+                    // So: fall back to the selector when the stored mode's backend is
+                    // unreachable. The mode stays stored, so reconnecting brings it back.
+                    val cognixConnState by cognixViewModel.connectionState.collectAsState()
+                    val cognixConnected = cognixConnState.isConnected
+
                     val startDestination = when {
                         isModeLoading -> Screen.ModeSelector.route
                         !hasSelectedMode -> Screen.ModeSelector.route
+                        currentMode == AppMode.COGNIX && !cognixConnected ->
+                            Screen.ModeSelector.route
                         currentMode == AppMode.COGNIX -> Screen.CognixHome.route
                         else -> Screen.Dashboard.route
                     }
