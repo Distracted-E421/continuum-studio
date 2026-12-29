@@ -147,17 +147,6 @@ fun createXRTextStyles(config: XRTypographyConfig): XRTextStyles {
     )
 }
 
-@Composable
-fun XRTypographyProvider(
-    config: XRTypographyConfig,
-    content: @Composable () -> Unit
-) {
-    val styles = createXRTextStyles(config)
-    CompositionLocalProvider(LocalXRTypography provides styles) {
-        content()
-    }
-}
-
 object XRTypographyPresets {
     val default = XRTypographyConfig()
 
